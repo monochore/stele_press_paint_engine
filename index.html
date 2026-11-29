@@ -1,0 +1,5015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>QUIET MACHINERY // STELE PRESS</title>
+<meta name="description" content="Offline single-file ASCII printmaking, procedural texture, typography, and disruption engine.">
+<meta property="og:title" content="QUIET MACHINERY // STELE PRESS">
+<meta property="og:description" content="Offline single-file ASCII printmaking, procedural texture, typography, and disruption engine.">
+<meta property="og:type" content="website">
+<style>
+  /* =========================================================================
+     01. LOCKED CSS TOKENS & HARDWARE RESET
+     ========================================================================= */
+  :root {
+    --bg: #050605;
+    --panel: rgba(9, 11, 10, 0.96);
+    --well: #040504;
+    --border-main: #5d786a;
+    --border-inner: #27342d;
+    --col-div: rgba(93, 120, 106, 0.28);
+    --c-green: #4e8f60;
+    --c-green-dk: #1c3625;
+    --c-amber: #a67a3c;
+    --c-amber-lt: #cc9e58;
+    --c-amber-dk: #4e3118;
+    --c-rust: #883e34;
+    --c-cyan: #487e9e;
+    --c-cyan-dk: #1a3242;
+    --c-red: #c45858;
+    --c-red-dim: #9e4b4b;
+    --vellum: #e6e3da;
+    --text-main: #c7d1cc;
+    --text-dim: #6e8277;
+    --mono: 'Courier New', Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    border-radius: 0 !important;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text-main);
+    font-family: var(--mono);
+    font-size: 11px;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  button, input {
+    font-family: var(--mono);
+    border-radius: 0;
+  }
+
+  /* =========================================================================
+     02. WORKSPACE SHELL & DOUBLE-HAIRLINE CHASSIS
+     ========================================================================= */
+  #app {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    padding: 6px;
+    gap: 6px;
+    background: var(--bg);
+  }
+
+  .chassis {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--border-main);
+    outline: 1px solid var(--border-inner);
+    outline-offset: -5px;
+  }
+
+  .chassis-mark {
+    position: absolute;
+    font-size: 9px;
+    line-height: 1;
+    color: var(--border-main);
+    pointer-events: none;
+    z-index: 4;
+  }
+  .chassis-mark.tl { top: 2px; left: 3px; }
+  .chassis-mark.tr { top: 2px; right: 3px; }
+  .chassis-mark.bl { bottom: 2px; left: 3px; }
+  .chassis-mark.br { bottom: 2px; right: 3px; }
+
+  /* =========================================================================
+     03. TOP HARDWARE BAR
+     ========================================================================= */
+  #topbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    min-height: 44px;
+    overflow-x: auto;
+  }
+
+  .bar-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .bar-sep {
+    width: 1px;
+    height: 20px;
+    background: var(--col-div);
+    margin: 0 2px;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2.2px;
+    color: var(--vellum);
+    white-space: nowrap;
+  }
+  .brand-sub {
+    color: var(--c-green);
+    margin-left: 4px;
+  }
+
+  /* =========================================================================
+     04. THREE-COLUMN WORKSPACE BODY
+     ========================================================================= */
+  #workspace {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 262px 1fr 278px;
+    gap: 6px;
+  }
+
+  .rail {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 9px;
+    gap: 8px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 0;
+  }
+
+  .rail::-webkit-scrollbar { width: 5px; }
+  .rail::-webkit-scrollbar-track { background: var(--well); }
+  .rail::-webkit-scrollbar-thumb { background: var(--border-inner); border: 1px solid var(--border-main); }
+
+  .sec-head {
+    font-size: 9px;
+    font-weight: bold;
+    letter-spacing: 1.8px;
+    color: var(--text-dim);
+    text-align: center;
+    padding-bottom: 3px;
+    border-bottom: 1px solid var(--border-inner);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .sec-head::before { content: '· '; color: var(--border-main); }
+  .sec-head::after  { content: ' ·'; color: var(--border-main); }
+
+  .well-box {
+    background: var(--well);
+    border: 1px solid var(--border-inner);
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* =========================================================================
+     05. HARDWARE CONTROLS (BUTTONS, CYCLE-BOXES, SCRUBBERS, KNOBS, SWATCHES)
+     ========================================================================= */
+  .btn {
+    background: #080a09;
+    border: 1px solid #35453c;
+    color: var(--text-main);
+    font-size: 9px;
+    font-weight: bold;
+    letter-spacing: 0.7px;
+    padding: 4px 6px;
+    cursor: pointer;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-align: center;
+    line-height: 1.15;
+    transition: background 0.1s, color 0.1s, border-color 0.1s;
+  }
+  .btn:hover:not(:disabled) {
+    background: #151c18;
+    border-color: var(--border-main);
+    color: var(--vellum);
+  }
+  .btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+  .btn.active {
+    background: var(--vellum);
+    color: #050605;
+    border-color: var(--vellum);
+  }
+  .btn.active-green {
+    background: var(--c-green);
+    color: #050605;
+    border-color: var(--c-green);
+  }
+  .btn.active-amber {
+    background: var(--c-amber);
+    color: #050605;
+    border-color: var(--c-amber);
+  }
+  .btn.active-cyan {
+    background: var(--c-cyan);
+    color: #050605;
+    border-color: var(--c-cyan);
+  }
+  .btn.active-red {
+    background: var(--c-red);
+    color: #050605;
+    border-color: var(--c-red);
+  }
+  .btn.tone-amber { border-color: var(--c-amber); color: var(--c-amber-lt); }
+  .btn.tone-amber:hover { background: var(--c-amber); color: #050605; }
+  .btn.tone-cyan  { border-color: var(--c-cyan); color: var(--c-cyan); }
+  .btn.tone-cyan:hover { background: var(--c-cyan); color: #050605; }
+  .btn.tone-red   { border-color: var(--c-red); color: var(--c-red); }
+  .btn.tone-red:hover { background: var(--c-red); color: #050605; }
+  .btn.tone-green { border-color: var(--c-green); color: var(--c-green); }
+  .btn.tone-green:hover { background: var(--c-green); color: #050605; }
+
+  .row-flex {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+  }
+  .row-flex > .btn, .row-flex > .cycler { flex: 1; min-width: 0; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+
+  /* Custom < LABEL > Cycle-Box */
+  .cycler {
+    display: grid;
+    grid-template-columns: 18px 1fr 18px;
+    align-items: stretch;
+    background: var(--well);
+    border: 1px solid #35453c;
+    height: 22px;
+    min-width: 72px;
+  }
+  .cycler-btn {
+    background: #080a09;
+    border: none;
+    color: var(--text-dim);
+    font-size: 9px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cycler-btn:first-child { border-right: 1px solid var(--border-inner); }
+  .cycler-btn:last-child  { border-left: 1px solid var(--border-inner); }
+  .cycler-btn:hover { background: #151c18; color: var(--vellum); }
+  .cycler-val {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    font-size: 8.5px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    color: var(--vellum);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+
+  .field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .field-lbl {
+    font-size: 8.5px;
+    font-weight: bold;
+    letter-spacing: 0.8px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Custom ASCII Scrub Bar */
+  .ascii-scrub {
+    height: 22px;
+    background: var(--well);
+    border: 1px solid #35453c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    color: var(--vellum);
+    cursor: ew-resize;
+    white-space: nowrap;
+    touch-action: none;
+  }
+  .ascii-scrub:hover { border-color: var(--border-main); }
+  .ascii-scrub.disabled { color: #3d4d44; border-color: #1f2823; cursor: default; }
+
+  /* Machined Rotary Potentiometers (44x44) */
+  .knobs-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-around;
+    gap: 4px;
+    width: 100%;
+  }
+  .knob-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 48px;
+  }
+  .knob-lbl {
+    font-size: 7.5px;
+    font-weight: bold;
+    letter-spacing: 0.6px;
+    margin-bottom: 2px;
+    text-transform: uppercase;
+  }
+  .knob-svg {
+    width: 40px;
+    height: 40px;
+    cursor: ns-resize;
+    touch-action: none;
+    overflow: visible;
+  }
+  .knob-ticks { stroke: #36453d; stroke-width: 1.2px; }
+  .knob-bezel { fill: #090c0a; stroke-width: 1.8px; }
+  .knob-cap   { fill: #111513; stroke: #28332d; stroke-width: 1px; }
+  .knob-ptr   { stroke: var(--vellum); stroke-width: 2px; stroke-linecap: butt; }
+  .knob-val   { margin-top: 2px; font-size: 8px; color: var(--text-dim); }
+  .knob-wrap:hover .knob-val, .knob-wrap.dragging .knob-val { color: var(--vellum); }
+
+  .k-green .knob-bezel { stroke: var(--c-green); }
+  .k-green .knob-lbl   { color: var(--c-green); }
+  .k-amber .knob-bezel { stroke: var(--c-amber); }
+  .k-amber .knob-lbl   { color: var(--c-amber-lt); }
+  .k-cyan  .knob-bezel { stroke: var(--c-cyan); }
+  .k-cyan  .knob-lbl   { color: var(--c-cyan); }
+  .k-red   .knob-bezel { stroke: var(--c-red); }
+  .k-red   .knob-lbl   { color: var(--c-red); }
+  .k-vellum .knob-bezel { stroke: var(--border-main); }
+  .k-vellum .knob-lbl   { color: var(--text-main); }
+
+  /* Mineral Swatch Tiles */
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 2px;
+  }
+  .swatch {
+    height: 17px;
+    border: 1px solid #27342d;
+    cursor: pointer;
+    padding: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-weight: bold;
+    color: var(--text-dim);
+    background: #040504;
+  }
+  .swatch:hover { border-color: var(--text-main); }
+  .swatch.active {
+    border: 1px solid var(--vellum);
+    outline: 1px solid #050605;
+    outline-offset: -2px;
+  }
+  .swatch.none-sw::after {
+    content: '✕';
+    font-size: 8px;
+    color: var(--c-red);
+  }
+
+  /* Glyph Picker Grid */
+  .glyph-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 2px;
+  }
+  .g-tile {
+    height: 22px;
+    background: #0a0d0b;
+    border: 1px solid #2d3b33;
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .g-tile:hover { border-color: var(--border-main); color: var(--vellum); background: #141b17; }
+  .g-tile.active { background: var(--vellum); color: #050605; border-color: var(--vellum); }
+
+  /* Custom Hardware Text Input */
+  .hw-input {
+    width: 100%;
+    background: #030403;
+    border: 1px solid #35453c;
+    color: var(--vellum);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    padding: 5px 6px;
+    outline: none;
+    -webkit-user-select: text;
+    user-select: text;
+    text-transform: uppercase;
+  }
+  .hw-input:focus { border-color: var(--c-cyan); }
+
+  /* =========================================================================
+     06. CENTER STAGE VIEWPORT
+     ========================================================================= */
+  #stage-wrap {
+    position: relative;
+    background: #030403;
+    border: 1px solid var(--border-main);
+    outline: 1px solid var(--border-inner);
+    outline-offset: -5px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  #stage-canvas {
+    display: block;
+    image-rendering: pixelated;
+    border: 1px solid var(--border-main);
+    background: #050605;
+    cursor: crosshair;
+    transform-origin: center center;
+  }
+
+  #stage-canvas.panning { cursor: grab; }
+  #stage-canvas.panning-active { cursor: grabbing; }
+
+  #stage-readout {
+    position: absolute;
+    bottom: 8px;
+    left: 12px;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    background: rgba(5, 6, 5, 0.88);
+    border: 1px solid var(--border-inner);
+    padding: 3px 7px;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  #toast {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(5, 6, 5, 0.96);
+    border: 1px solid var(--border-main);
+    outline: 1px solid var(--border-inner);
+    outline-offset: -3px;
+    color: var(--vellum);
+    font-size: 9.5px;
+    font-weight: bold;
+    letter-spacing: 1.4px;
+    padding: 4px 12px;
+    text-transform: uppercase;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.14s ease;
+    z-index: 25;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; }
+
+  /* Image Import Calibration Strip (Non-destructive preview dock) */
+  #img-import-bar {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    background: var(--panel);
+    border: 1px solid var(--c-amber);
+    outline: 1px solid var(--border-inner);
+    outline-offset: -4px;
+    padding: 8px 10px;
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    z-index: 20;
+  }
+  #img-import-bar.open { display: flex; }
+
+  /* Drag & Drop Plaque */
+  #drop-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 5, 4, 0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 90;
+    pointer-events: none;
+  }
+  #drop-overlay.active { display: flex; }
+  .drop-plaque {
+    background: var(--panel);
+    border: 1px solid var(--border-main);
+    outline: 1px solid var(--border-inner);
+    outline-offset: -6px;
+    padding: 24px 40px;
+    text-align: center;
+  }
+  .drop-title {
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: var(--vellum);
+  }
+  .drop-sub {
+    margin-top: 6px;
+    font-size: 9.5px;
+    letter-spacing: 1.4px;
+    color: var(--c-green);
+  }
+
+  /* =========================================================================
+     07. RIGHT RAIL: 4-PLANE STACK, DISRUPTIONS & AUDIO INJECTOR
+     ========================================================================= */
+  .plane-card {
+    background: var(--well);
+    border: 1px solid var(--border-inner);
+    padding: 5px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    transition: border-color 0.1s;
+  }
+  .plane-card:hover { border-color: #41554a; }
+  .plane-card.active {
+    border-color: var(--vellum);
+    background: #0a0e0c;
+  }
+  .plane-card.muted { opacity: 0.56; }
+
+  .plane-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .plane-id {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 9px;
+    font-weight: bold;
+    letter-spacing: 0.9px;
+    min-width: 0;
+  }
+  .plane-pip {
+    width: 8px;
+    height: 8px;
+    display: inline-block;
+    border: 1px solid #050605;
+    flex-shrink: 0;
+  }
+  .plane-mini-btns {
+    display: flex;
+    gap: 2px;
+  }
+  .mini-btn {
+    background: #080a09;
+    border: 1px solid #303f36;
+    color: var(--text-dim);
+    font-size: 8px;
+    font-weight: bold;
+    padding: 2px 4px;
+    cursor: pointer;
+    letter-spacing: 0.4px;
+  }
+  .mini-btn:hover { border-color: var(--border-main); color: var(--vellum); }
+  .mini-btn.on-green { background: var(--c-green); color: #050605; border-color: var(--c-green); }
+  .mini-btn.on-red   { background: var(--c-red); color: #050605; border-color: var(--c-red); }
+  .mini-btn.on-amber { background: var(--c-amber); color: #050605; border-color: var(--c-amber); }
+
+  .ctx-pane { display: none; flex-direction: column; gap: 6px; }
+  .ctx-pane.open { display: flex; }
+
+  .chisel-plaque {
+    margin-top: auto;
+    background: #040504;
+    border: 1px solid #1e2923;
+    outline: 1px solid #121915;
+    outline-offset: -3px;
+    padding: 9px 8px;
+    text-align: center;
+    color: var(--text-dim);
+  }
+  .chisel-body {
+    font-size: 7.5px;
+    line-height: 1.6;
+    letter-spacing: 1.05px;
+    color: #5b7064;
+    text-transform: uppercase;
+  }
+
+  .ab-box {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  /* =========================================================================
+     07. EXPANDABLE BOTTOM PIXEL-GRID FONT FOUNDRY TRAY
+     ========================================================================= */
+  #foundry-tray {
+    flex: 0 0 auto;
+    display: none;
+    flex-direction: column;
+    gap: 7px;
+    padding: 8px 14px 10px 14px;
+    background: var(--panel);
+  }
+  #foundry-tray.open { display: flex; }
+
+  .foundry-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--border-inner);
+    padding-bottom: 5px;
+    flex-wrap: wrap;
+  }
+  .foundry-title {
+    font-size: 9.5px;
+    font-weight: bold;
+    letter-spacing: 1.6px;
+    color: var(--c-amber-lt);
+  }
+  .foundry-meta {
+    font-size: 8.5px;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+  }
+  .foundry-body {
+    display: grid;
+    grid-template-columns: minmax(250px, 1fr) auto 236px;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .foundry-col {
+    background: var(--well);
+    border: 1px solid var(--border-inner);
+    padding: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .foundry-char-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 3px;
+    flex: 1 1 auto;
+    align-content: start;
+  }
+  .fchar-btn {
+    position: relative;
+    height: 25px;
+    background: #080b09;
+    border: 1px solid #24312a;
+    color: var(--text-main);
+    font-size: 10.5px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .fchar-btn:hover { border-color: var(--border-main); color: var(--vellum); background: #0e1411; }
+  .fchar-btn.has-glyph { border-color: #365742; color: var(--vellum); }
+  .fchar-btn.has-glyph::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 4px;
+    height: 4px;
+    background: var(--c-green);
+  }
+  .fchar-btn.active {
+    background: var(--c-amber-dk);
+    border-color: var(--c-amber-lt);
+    color: var(--vellum);
+  }
+  .foundry-grid-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #foundry-canvas {
+    display: block;
+    background: #030403;
+    border: 1px solid var(--border-main);
+    cursor: crosshair;
+    touch-action: none;
+    image-rendering: pixelated;
+  }
+  .foundry-pad-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 78px;
+  }
+  .foundry-nudge {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3px;
+  }
+  #foundry-preview {
+    display: block;
+    width: 100%;
+    height: 112px;
+    background: #030403;
+    border: 1px solid var(--border-inner);
+    image-rendering: pixelated;
+  }
+  .foundry-hint {
+    font-size: 8px;
+    letter-spacing: 0.7px;
+    color: var(--text-dim);
+    line-height: 1.4;
+  }
+
+  @media (max-width: 1120px) {
+    #workspace { grid-template-columns: 236px 1fr 248px; }
+    .foundry-body { grid-template-columns: 1fr auto 206px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- TOP HARDWARE CHASSIS -->
+  <header id="topbar" class="chassis">
+    <span class="chassis-mark tl">◈</span>
+    <span class="chassis-mark tr">◈</span>
+
+    <div class="bar-group">
+      <span class="brand-title">QUIET MACHINERY<span class="brand-sub">// STELE PRESS</span></span>
+    </div>
+
+    <div class="bar-group">
+      <div class="cycler" id="cyc-res" title="Grid Resolution 1X–4X">
+        <button type="button" class="cycler-btn" data-dir="-1">&lt;</button>
+        <span class="cycler-val">2X</span>
+        <button type="button" class="cycler-btn" data-dir="1">&gt;</button>
+      </div>
+      <div class="cycler" id="cyc-aspect" title="Canvas Aspect">
+        <button type="button" class="cycler-btn" data-dir="-1">&lt;</button>
+        <span class="cycler-val">16:9</span>
+        <button type="button" class="cycler-btn" data-dir="1">&gt;</button>
+      </div>
+      <button type="button" class="btn" id="btn-grid">GRID</button>
+      <button type="button" class="btn" id="btn-fit">FIT</button>
+      <span id="zoom-readout" style="font-size:9px;color:var(--text-dim);min-width:34px;text-align:center;">100%</span>
+    </div>
+
+    <div class="bar-sep"></div>
+
+    <div class="bar-group">
+      <button type="button" class="btn" id="btn-undo" title="Undo [Ctrl+Z]">UNDO</button>
+      <button type="button" class="btn" id="btn-redo" title="Redo [Ctrl+Shift+Z]">REDO</button>
+      <div class="ab-box" title="A/B State Morph Scrubber">
+        <button type="button" class="btn" id="btn-snap-a" title="Capture State A">A</button>
+        <div id="ab-scrub" class="ascii-scrub disabled" title="Drag to morph A ↔ B">[░░░░░░░░]</div>
+        <button type="button" class="btn" id="btn-snap-b" title="Capture State B">B</button>
+        <button type="button" class="btn tone-amber" id="btn-ab-bake" disabled title="Commit Hybrid Frame">BAKE</button>
+      </div>
+    </div>
+
+    <div class="bar-sep"></div>
+
+    <div class="bar-group">
+      <button type="button" class="btn tone-cyan" id="btn-load-img">LOAD IMG</button>
+      <button type="button" class="btn tone-amber" id="btn-exp-png">PNG OBS</button>
+      <button type="button" class="btn tone-amber" id="btn-exp-alpha">PNG ALPHA</button>
+      <button type="button" class="btn tone-green" id="btn-exp-svg">CAST SVG</button>
+      <button type="button" class="btn" id="btn-save-qm">SAVE .QM</button>
+      <button type="button" class="btn" id="btn-load-qm">LOAD .QM</button>
+    </div>
+  </header>
+
+  <!-- MAIN THREE-COLUMN STUDIO BODY -->
+  <main id="workspace">
+
+    <!-- LEFT RAIL: TOOLS, CONTEXT DECK & INK -->
+    <aside class="rail chassis" id="left-rail">
+      <span class="chassis-mark tl">◈</span>
+      <span class="chassis-mark tr">◈</span>
+      <span class="chassis-mark bl">◈</span>
+      <span class="chassis-mark br">◈</span>
+
+      <div class="sec-head">TOOLS</div>
+      <div class="grid-4" id="tool-grid">
+        <button type="button" class="btn active" data-tool="sculpt">SCULPT</button>
+        <button type="button" class="btn" data-tool="glyph">GLYPH</button>
+        <button type="button" class="btn" data-tool="erase">ERASE</button>
+        <button type="button" class="btn" data-tool="fill">FILL</button>
+        <button type="button" class="btn" data-tool="line">LINE</button>
+        <button type="button" class="btn" data-tool="rect">RECT</button>
+        <button type="button" class="btn" data-tool="type">TYPE</button>
+        <button type="button" class="btn" data-tool="stamp">STAMP</button>
+        <button type="button" class="btn" data-tool="tex">TEXTURE</button>
+        <button type="button" class="btn" data-tool="fault">FAULT</button>
+        <button type="button" class="btn" data-tool="shock">SHOCK</button>
+        <button type="button" class="btn" data-tool="pick">PICK</button>
+      </div>
+
+      <div class="field-row">
+        <span class="field-lbl">SYMMETRY</span>
+        <div class="cycler" id="cyc-sym" style="width:132px;">
+          <button type="button" class="cycler-btn" data-dir="-1">&lt;</button>
+          <span class="cycler-val">OFF</span>
+          <button type="button" class="cycler-btn" data-dir="1">&gt;</button>
+        </div>
+      </div>
+
+      <!-- CONTEXTUAL TOOL DECK -->
+      <div class="sec-head" id="ctx-title">SCULPT</div>
+
+      <!-- CONTEXT: SCULPT / GLYPH / ERASE / GEOM -->
+      <div class="well-box ctx-pane open" id="ctx-draw">
+        <div class="knobs-row">
+          <div class="knob-wrap k-green" data-knob="brushSize" data-val="0.22" data-def="0.22">
+            <span class="knob-lbl">SIZE</span>
+            <svg class="knob-svg" viewBox="0 0 44 44"></svg>
+            <span class="knob-val">3</span>
+          </div>
+          <div class="knob-wrap k-amber" data-knob="brushDensity" data-val="0.78" data-def="0.78">
+            <span class="knob-lbl">DENSITY</span>
+            <svg class="knob-svg" viewBox="0 0 44 44"></svg>
+            <span class="knob-val">0.78</span>
+          </div>
+        </div>
+
+        <div class="row-flex" id="sculpt-opts">
+          <button type="button" class="btn active-green" id="btn-sculpt-bevel">BEVEL: ON</button>
+          <button type="button" class="btn" id="btn-sculpt-lex">FILL: RAMP</button>
+        </div>
+
+        <div class="row-flex" id="erase-opts" style="display:none;">
+          <button type="button" class="btn active-amber" id="btn-erase-mode">MODE: CHIP</button>
+        </div>
+
+        <div class="row-flex" id="geom-opts" style="display:none;">
+          <button type="button" class="btn active" id="btn-geom-fill">STYLE: SOLID</button>
+        </div>
+
+        <div id="glyph-picker-wrap">
+          <div class="field-row" style="margin-bottom:4px;">
+            <span class="field-lbl">LEXICON</span>
+            <div class="cycler" id="cyc-lexicon" style="width:142px;">
+              <button type="button" class="cycler-btn" data-dir="-1">&lt;</button>
+              <span class="cycler-val">RELIQUARY</span>
+              <button type="button" class="cycler-btn" data-dir="1">&gt;</button>
+            </div>
+          </div>
+          <div class="glyph-grid" id="glyph-grid"></div>
+        </div>
+      </div>
+
+      <!-- CONTEXT: PROCEDURAL TEXTURES -->
+      <div class="well-box ctx-pane" id="ctx-tex">
+        <div class="field-row">
+          <span class="field-lbl">BED</span>
+          <div class="cycler" id="cyc-tex" style="width:154px;">
+            <button type="button" class="cycler-btn" data-dir="-1">&lt;</button>
+            <span class="cycler-val">LIMESTONE</span>
+            <button type="button" class="cycler-btn" data-dir="1">&gt;</button>
+          </div>
+        </div>
+        <div class="knobs-row">
+          <div class="knob-wrap k-green" data-knob="texScale" data-val="0.45" data-def="0.45">
+            <span class="knob-lbl">SCALE</span>
+            <svg class="knob-svg" viewBox="0 0 44 44"></svg>
+            <span class="knob-val">0.45</span>
+          </div>
+          <div class="knob-wrap k-amber" data-knob="texDensity" data-val="0.65" data-def="0.65">
+            <span class="knob-lbl">DENSITY</span>
+            <svg class="knob-svg" viewBox="0 0 44 44"></svg>
+            <span class="knob-val">0.65</span>
+          </div>
+          <div class="knob-wrap k-cyan" data-knob="texSeed" data-val="0.25" data-def="0.25">
+            <span class="knob-lbl">SEED</span>
+            <svg class="knob-svg" viewBox="0 0 44 44"></svg>
+            <span class="knob-val">25</span>
+          </div>
+        </div>
+        <div class="knobs-row">
+          <div class="knob-wrap k-vellum" data-knob="texBrush" data-val="0.35" data-def="0.35">
+            <span class="knob-lbl">BRUSH</span>
+            <svg class="knob-svg" viewBox="0 0 44 44"></svg>
+            <span class="knob-val">6</span>
+          </div>
+        </div>
+        <button type="button" class="btn tone-green" id="btn-tex-fill">FILL PLANE</button>
+      </div>
+
+      <!-- CONTEXT: CUSTOM ASCII TYPE -->
+      <div class="well-box ctx-pane" id="ctx-type">
+        <input type="text" id="type-text" class="hw-input" value="QUIET MACHINERY" maxlength="32" spellcheck="false" autocomplete="off">
+        <div class="field-row">
+          <span class="field-lbl">STYLE</span>
+          <div class="cycler" id="cyc-font" style="width:154px;">
+            <button type="button" class="cycler-btn" data-dir="-1">&lt;</button>
+            <span class="cycler-val">MONOLITH</span>
+            <button type="button" class="cycler-btn" data-dir="1">&gt;</button>
+          </div>
+        </div>
+        <div class="field-row">
+          <span class="field-lbl">BAND</span>
+          <div class="cycler" id="cyc-type-band" style="width:154px;">
+            <button type="button" class="cycler-btn" data-dir="-1">&lt;</button>
+            <span class="cycler-val">AMBER</span>
+            <button type="button" class="cycler-btn" data-dir="1">&gt;</button>
+          </div>
+        </div>
+        <div class="knobs-row">
+          <div class="knob-wrap k-amber" data-knob="typeScale" data-val="0.45" data-def="0.45">
+            <span class="knob-lbl">SCALE</span>
+            <svg class="knob-svg" viewBox="0 0 44 44"></svg>
+            <span class="knob-val">1.4X</span>
+          </div>
+          <div class="knob-wrap k-cyan" data-knob="typeTrack" data-val="0.25" data-def="0.25">
+            <span class="knob-lbl">TRACK</span>
+            <svg class="knob-svg" viewBox="0 0 44 44"></svg>
+            <span class="knob-val">2</span>
+          </div>
+        </div>
+        <div class="row-flex">
+          <button type="button" class="btn" id="btn-type-source">FONT: SYSTEM</button>
+          <button type="button" class="btn tone-green" id="btn-foundry-toggle">FONT FOUNDRY</button>
+        </div>
+        <button type="button" class="btn tone-amber" id="btn-type-center">STAMP CENTER</button>
+      </div>
+
+      <!-- CONTEXT: SPECTRE & RELIC STAMP BANK -->
+      <div class="well-box ctx-pane" id="ctx-stamp">
+        <div class="field-row">
+          <span class="field-lbl">RELIC</span>
+          <div class="cycler" id="cyc-stamp" style="width:156px;">
+            <button type="button" class="cycler-btn" data-dir="-1">&lt;</button>
+            <span class="cycler-val">THE CANTOR</span>
+            <button type="button" class="cycler-btn" data-dir="1">&gt;</button>
+          </div>
+        </div>
+        <div class="field-row">
+          <span class="field-lbl">OVERLAY</span>
+          <div class="cycler" id="cyc-overlay" style="width:156px;">
+            <button type="button" class="cycler-btn" data-dir="-1">&lt;</button>
+            <span class="cycler-val">REPLACE</span>
+            <button type="button" class="cycler-btn" data-dir="1">&gt;</button>
+          </div>
+        </div>
+        <div class="knobs-row">
+          <div class="knob-wrap k-green" data-knob="stampScale" data-val="0.30" data-def="0.30">
+            <span class="knob-lbl">SCALE</span>
+            <svg class="knob-svg" viewBox="0 0 44 44"></svg>
+            <span class="knob-val">1.25X</span>
+          </div>
+          <div class="knob-wrap k-amber" data-knob="stampAngle" data-val="0.00" data-def="0.00">
+            <span class="knob-lbl">ANGLE</span>
+            <svg class="knob-svg" viewBox="0 0 44 44"></svg>
+            <span class="knob-val">0°</span>
+          </div>
+        </div>
+        <div class="row-flex">
+          <button type="button" class="btn" id="btn-stamp-flip">FLIP X</button>
+          <button type="button" class="btn tone-amber" id="btn-stamp-center">STAMP CENTER</button>
+        </div>
+      </div>
+
+      <!-- CONTEXT: FAULT / SHOCK -->
+      <div class="well-box ctx-pane" id="ctx-strike">
+        <div id="strike-note" style="font-size:8.5px;color:var(--text-dim);letter-spacing:0.6px;text-align:center;">
+          DRAG LINE ACROSS STAGE
+        </div>
+        <button type="button" class="btn tone-red" id="btn-strike-instant">STRIKE NOW</button>
+      </div>
+
+      <!-- MINERAL INK SWATCHES -->
+      <div class="sec-head">INK</div>
+      <div class="well-box">
+        <div class="field-row">
+          <span class="field-lbl">FG INK</span>
+          <span id="fg-label" style="font-size:8.5px;color:var(--vellum);">#E6E3DA</span>
+        </div>
+        <div class="swatch-grid" id="fg-swatches"></div>
+
+        <div class="field-row" style="margin-top:2px;">
+          <span class="field-lbl">BG BLOCK</span>
+          <span id="bg-label" style="font-size:8.5px;color:var(--text-dim);">NONE</span>
+        </div>
+        <div class="swatch-grid" id="bg-swatches"></div>
+
+        <div class="row-flex" style="margin-top:2px;">
+          <button type="button" class="btn" id="btn-swap-ink">SWAP FG/BG</button>
+          <button type="button" class="btn" id="btn-clear-bg">BG: NONE</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE VIEWPORT -->
+    <section id="stage-wrap">
+      <span class="chassis-mark tl">◈</span>
+      <span class="chassis-mark tr">◈</span>
+      <span class="chassis-mark bl">◈</span>
+      <span class="chassis-mark br">◈</span>
+
+      <!-- IMAGE IMPORT CALIBRATION BAR -->
+      <div id="img-import-bar">
+        <span class="field-lbl" style="color:var(--c-amber-lt);">IMG IMPORT</span>
+        <div class="cycler" id="cyc-imp-mode" style="width:144px;">
+          <button type="button" class="cycler-btn" data-dir="-1">&lt;</button>
+          <span class="cycler-val">4-PLANE LUMA</span>
+          <button type="button" class="cycler-btn" data-dir="1">&gt;</button>
+        </div>
+        <span class="field-lbl">THR</span>
+        <div id="imp-thr-scrub" class="ascii-scrub">[■■■■■░░░░░]</div>
+        <span class="field-lbl">CTR</span>
+        <div id="imp-ctr-scrub" class="ascii-scrub">[■■■■■■░░░░]</div>
+        <button type="button" class="btn active-green" id="btn-imp-bg">BG: ON</button>
+        <div style="margin-left:auto;display:flex;gap:4px;">
+          <button type="button" class="btn tone-green" id="btn-imp-commit">COMMIT</button>
+          <button type="button" class="btn tone-red" id="btn-imp-cancel">CANCEL</button>
+        </div>
+      </div>
+
+      <canvas id="stage-canvas"></canvas>
+
+      <div id="stage-readout">160×90 · P2 CARVED · 0,0</div>
+      <div id="toast">READY</div>
+    </section>
+
+    <!-- RIGHT RAIL: 4-PLANE STACK, DISRUPTIONS & AUDIO IN -->
+    <aside class="rail chassis" id="right-rail">
+      <span class="chassis-mark tl">◈</span>
+      <span class="chassis-mark tr">◈</span>
+      <span class="chassis-mark bl">◈</span>
+      <span class="chassis-mark br">◈</span>
+
+      <div class="sec-head">4-PLANE STACK</div>
+      <div id="plane-stack" style="display:flex;flex-direction:column;gap:5px;"></div>
+      <div class="grid-3">
+        <button type="button" class="btn" id="btn-dup-plane">DUP</button>
+        <button type="button" class="btn" id="btn-merge-plane">MERGE</button>
+        <button type="button" class="btn tone-red" id="btn-clear-all">CLR ALL</button>
+      </div>
+
+      <div class="sec-head">DISRUPTION</div>
+      <div class="well-box">
+        <div class="knobs-row">
+          <div class="knob-wrap k-amber" data-knob="force" data-val="0.55" data-def="0.55">
+            <span class="knob-lbl">FORCE</span>
+            <svg class="knob-svg" viewBox="0 0 44 44"></svg>
+            <span class="knob-val">0.55</span>
+          </div>
+          <div class="knob-wrap k-red" data-knob="erosion" data-val="0.40" data-def="0.40">
+            <span class="knob-lbl">EROSION</span>
+            <svg class="knob-svg" viewBox="0 0 44 44"></svg>
+            <span class="knob-val">0.40</span>
+          </div>
+          <div class="knob-wrap k-cyan" data-knob="decay" data-val="0.45" data-def="0.45">
+            <span class="knob-lbl">DECAY</span>
+            <svg class="knob-svg" viewBox="0 0 44 44"></svg>
+            <span class="knob-val">0.45</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <button type="button" class="btn tone-red" id="btn-dis-fault">FAULT</button>
+          <button type="button" class="btn tone-amber" id="btn-dis-smash">SMASH</button>
+          <button type="button" class="btn tone-cyan" id="btn-dis-wakel">WAKE ◄</button>
+          <button type="button" class="btn tone-cyan" id="btn-dis-waker">WAKE ►</button>
+        </div>
+
+        <div class="grid-3">
+          <button type="button" class="btn tone-red" id="btn-dis-shock">SHOCK</button>
+          <button type="button" class="btn" id="btn-pulse">PULSE</button>
+          <button type="button" class="btn tone-cyan" id="btn-freeze">FREEZE</button>
+        </div>
+      </div>
+
+      <div class="chisel-plaque">
+        <div class="chisel-body">DASH YOUR IMAGE TO DUST, SMASH WITH A HAMMER, OR RUPTURE WITH A FAULT LINE.</div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- EXPANDABLE BOTTOM PIXEL-GRID FONT FOUNDRY TRAY -->
+  <section id="foundry-tray" class="chassis">
+    <span class="chassis-mark tl">◈</span>
+    <span class="chassis-mark tr">◈</span>
+    <span class="chassis-mark bl">◈</span>
+    <span class="chassis-mark br">◈</span>
+
+    <div class="foundry-head">
+      <div class="bar-group">
+        <span class="foundry-title">FONT FOUNDRY // 12×16 MATRIX</span>
+        <span class="foundry-meta" id="foundry-status">GLYPH [ A ] · 0 CUSTOM · MONOLITH · AMBER</span>
+      </div>
+      <div class="bar-group">
+        <button type="button" class="btn" id="btn-f-seed">SEED SYS</button>
+        <button type="button" class="btn" id="btn-f-seed-all">SEED A–Z</button>
+        <button type="button" class="btn" id="btn-f-save">SAVE .QMF</button>
+        <button type="button" class="btn" id="btn-f-load">LOAD .QMF</button>
+        <button type="button" class="btn tone-red" id="btn-f-close">HIDE</button>
+      </div>
+    </div>
+
+    <div class="foundry-body">
+      <div class="foundry-col">
+        <div class="field-row">
+          <span class="field-lbl">GLYPH MATRIX</span>
+          <span class="field-lbl" id="foundry-count">0 / 40 CARVED</span>
+        </div>
+        <div class="foundry-char-grid" id="foundry-char-grid"></div>
+      </div>
+
+      <div class="foundry-col">
+        <div class="field-row">
+          <span class="field-lbl">PIXEL CARVE [ <span id="foundry-active-ch" style="color:var(--vellum);">A</span> ]</span>
+          <span class="field-lbl">12×16</span>
+        </div>
+        <div class="foundry-grid-wrap">
+          <canvas id="foundry-canvas" width="168" height="192"></canvas>
+          <div class="foundry-pad-tools">
+            <button type="button" class="btn" id="btn-f-clr">CLR</button>
+            <button type="button" class="btn" id="btn-f-inv">INVERT</button>
+            <button type="button" class="btn" id="btn-f-flip">FLIP X</button>
+            <div class="foundry-nudge">
+              <button type="button" class="btn" id="btn-f-up" title="Nudge Up">▲</button>
+              <button type="button" class="btn" id="btn-f-dn" title="Nudge Down">▼</button>
+              <button type="button" class="btn" id="btn-f-lt" title="Nudge Left">◄</button>
+              <button type="button" class="btn" id="btn-f-rt" title="Nudge Right">►</button>
+            </div>
+            <div class="foundry-hint">CLICK/DRAG TOGGLE · R-CLICK ERASE</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="foundry-col">
+        <div class="field-row">
+          <span class="field-lbl">LIVE ENGINE CAST</span>
+          <span class="field-lbl" id="foundry-style-tag" style="color:var(--c-amber-lt);">MONOLITH</span>
+        </div>
+        <canvas id="foundry-preview" width="220" height="112"></canvas>
+        <div class="foundry-hint" id="foundry-cast-note">AUTO-CONVERTED TO ACTIVE TYPE STYLE &amp; BAND</div>
+        <div class="row-flex" style="margin-top:auto;">
+          <button type="button" class="btn tone-green" id="btn-f-use">USE CUSTOM</button>
+          <button type="button" class="btn tone-amber" id="btn-f-stamp">STAMP</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- DRAG & DROP OVERLAY -->
+<div id="drop-overlay">
+  <div class="drop-plaque">
+    <div class="drop-title">DROP PLATE OR IMAGE</div>
+    <div class="drop-sub">PNG · JPG · WEBP · .QM</div>
+  </div>
+</div>
+
+<!-- HIDDEN FILE INPUTS -->
+<input type="file" id="in-img" accept="image/png,image/jpeg,image/webp" style="display:none;">
+<input type="file" id="in-qm" accept=".qm,.json" style="display:none;">
+<input type="file" id="in-font" accept=".qmf,.json" style="display:none;">
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     01. LOCKED MINERAL PALETTE, LEXICONS & CONSTANTS
+     ========================================================================= */
+  const PALETTE = [
+    { name: 'OBSIDIAN', hex: '#050605' },
+    { name: 'MOSS DK',  hex: '#1c3625' },
+    { name: 'STELE',    hex: '#4e8f60' },
+    { name: 'BORDER',   hex: '#5d786a' },
+    { name: 'SLATE DK', hex: '#27342d' },
+    { name: 'BRASS DK', hex: '#4e3118' },
+    { name: 'KAMEN',    hex: '#a67a3c' },
+    { name: 'BRASS LT', hex: '#cc9e58' },
+    { name: 'OXIDE',    hex: '#883e34' },
+    { name: 'KARST DM', hex: '#9e4b4b' },
+    { name: 'KARST',    hex: '#c45858' },
+    { name: 'CYAN DK',  hex: '#1a3242' },
+    { name: 'MNEMO',    hex: '#487e9e' },
+    { name: 'DIM INK',  hex: '#6e8277' },
+    { name: 'STONE',    hex: '#c7d1cc' },
+    { name: 'VELLUM',   hex: '#e6e3da' }
+  ];
+
+  const QM_LEXICON = [
+    'KAMEN', 'KARST', 'MNEMOSYNE', 'ASPERITAS', 'STELE', 'KIGAL',
+    'LETHE', 'SILICA', 'CANTOR', 'EIDOLON', 'ANDAMENTO', 'CELLA',
+    'FRIT', 'UNDERTOW', 'TITHE', 'PENANCE', 'SCHISM', 'RAGGED SIGH',
+    'BACKYARDS OF GHOSTS', 'SHATTERED SPINE', 'WE PERSEVERE'
+  ];
+
+  const QM_LEX_STREAM = QM_LEXICON.join('//') + '//';
+
+  const GLYPH_LEXICONS = [
+    { name: 'RELIQUARY', chars: '◈╬▓▒░╱╲═║▲▼◎†❖█▀▄┼‡⊙·∶╠╣' },
+    { name: 'SIGILUM',   chars: '·∘○△▽◬⊕⊗⊙✦◉▓◈❖╬†‡▲▼╱╲═║█' },
+    { name: 'MASONRY',   chars: '┌┐└┘─│┼╞╡╬╠╣╔╗╚╝═║▒▓█░▀▄' },
+    { name: 'OSSUARY',   chars: '·˙╱╲╳‹›∧∨⟐⌧╬▓†‡◈❖▒░█▀▄┼∶' },
+    { name: 'ASTRAL',    chars: '·˙∘∗✧✦⌖◎⊕⊙⊚◉◈❖╬▲▼╱╲═║▓▒█' },
+    { name: 'RUNIC',     chars: '·╵╷├┤┬┴⟁⊻⊢⊣╫╪╬█▓▒░◈†‡╱╲║' },
+    { name: 'HALFTONE',  chars: '·∶∴∵░▒▓▪▫■█▀▄▌▐◈╬┼─│╱╲═║' },
+    { name: 'CIPHER',    chars: '·:|=+-‡┃▼#▓█◈╬╱╲═║░▒▲◎†❖' }
+  ];
+
+  const RESOLUTIONS = [
+    { label: '1X', mult: 1.0 },
+    { label: '2X', mult: 5 / 3 },
+    { label: '3X', mult: 7 / 3 },
+    { label: '4X', mult: 3.0 }
+  ];
+
+  const ASPECTS = [
+    { label: '16:9', baseW: 96, baseH: 54 },
+    { label: '1:1',  baseW: 72, baseH: 72 },
+    { label: '9:16', baseW: 54, baseH: 96 }
+  ];
+
+  const SYMMETRIES = ['OFF', 'X', 'Y', 'QUAD'];
+  const PATCH_MODES = ['NORMAL', 'CARVE', 'CAST', 'MASK', 'BLEED'];
+  const TEXTURE_MODES = ['FLAMES', 'SWAMP', 'OCEAN', 'ROT', 'SAND', 'LIMESTONE'];
+  const FONT_STYLES = ['MONOLITH', 'AMIGA COPPER', 'CHISEL BOX', 'SHARD STENCIL', 'LEXICON FILL', 'CONDUIT TITLE'];
+  const TYPE_BANDS = ['AMBER', 'CYAN', 'MOSS', 'VELLUM', 'DARK'];
+  const OVERLAY_STYLES = ['REPLACE', 'DARK MONOLITH', 'VELLUM RELIEF', 'STAINED GLASS', 'CARVE VOID'];
+  const IMPORT_MODES = ['4-PLANE LUMA', '4-PLANE CHROMA', 'ACTIVE PLANE'];
+
+  const PLANE_META = [
+    { id: 0, name: 'SUBSTRATE', color: '#4e8f60' },
+    { id: 1, name: 'MASS',      color: '#a67a3c' },
+    { id: 2, name: 'CARVED',    color: '#487e9e' },
+    { id: 3, name: 'SIGIL',     color: '#c45858' }
+  ];
+
+  const STAMPS = [
+    { id: 'cantor',     label: 'THE CANTOR' },
+    { id: 'eidolon',    label: 'THE EIDOLON' },
+    { id: 'siltwraith', label: 'SILT-WRAITH' },
+    { id: 'citadel',    label: 'STEPPED CITADEL' },
+    { id: 'tombstone',  label: 'ERODING TOMBSTONE' },
+    { id: 'scrying',    label: 'SCRYING SEAL' },
+    { id: 'tapers',     label: 'VOTIVE TAPERS' },
+    { id: 'sigilblade', label: 'SLICING SIGIL' },
+    { id: 'monolith',   label: 'MONOLITH PORTAL' },
+    { id: 'pareidolia', label: 'PARIEDOLIA MASK' },
+    { id: 'ribcage',    label: 'FOSSIL RIBCAGE' },
+    { id: 'obelisk',    label: 'TOTEM OBELISK' },
+    { id: 'eclipse',    label: 'ECLIPSE HORIZON' }
+  ];
+
+  /* =========================================================================
+     02. MATH, NOISE & SIGNED DISTANCE UTILITIES
+     ========================================================================= */
+  const PI = Math.PI;
+  const TAU = Math.PI * 2;
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : (v > hi ? hi : v);
+  }
+
+  function hash2(x, y, seed = 0) {
+    const s = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453123;
+    return s - Math.floor(s);
+  }
+
+  function vNoise(x, y, seed = 0) {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    const xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf);
+    const v = yf * yf * (3 - 2 * yf);
+    const a = hash2(xi, yi, seed);
+    const b = hash2(xi + 1, yi, seed);
+    const c = hash2(xi, yi + 1, seed);
+    const d = hash2(xi + 1, yi + 1, seed);
+    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+  }
+
+  function fbm(x, y, seed = 0, octaves = 3) {
+    let val = 0, amp = 0.5, freq = 1;
+    for (let i = 0; i < octaves; i++) {
+      val += vNoise(x * freq, y * freq, seed + i * 19.3) * amp;
+      freq *= 2.02;
+      amp *= 0.5;
+    }
+    return val;
+  }
+
+  function worley(x, y, seed = 0) {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    let minD = 9;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const cx = xi + dx + hash2(xi + dx, yi + dy, seed);
+        const cy = yi + dy + hash2(xi + dx + 31.7, yi + dy + 17.3, seed);
+        const d = Math.hypot(x - cx, y - cy);
+        if (d < minD) minD = d;
+      }
+    }
+    return clamp(minD, 0, 1);
+  }
+
+  function regularPolySDF(x, y, sides, radius, rot = 0) {
+    const a = Math.atan2(y, x) + rot;
+    const r = Math.hypot(x, y);
+    const seg = TAU / Math.max(3, sides);
+    return Math.cos(Math.floor(0.5 + a / seg) * seg - a) * r - radius;
+  }
+
+  function hexToRgb(hex) {
+    if (!hex || hex.length < 7) return [0, 0, 0];
+    return [
+      parseInt(hex.slice(1, 3), 16),
+      parseInt(hex.slice(3, 5), 16),
+      parseInt(hex.slice(5, 7), 16)
+    ];
+  }
+
+  function nearestMineral(r, g, b) {
+    let best = PALETTE[0].hex;
+    let bestD = 1e9;
+    for (let i = 0; i < PALETTE.length; i++) {
+      const [pr, pg, pb] = hexToRgb(PALETTE[i].hex);
+      const d = (r - pr) * (r - pr) + (g - pg) * (g - pg) + (b - pb) * (b - pb);
+      if (d < bestD) { bestD = d; best = PALETTE[i].hex; }
+    }
+    return best;
+  }
+
+  /* =========================================================================
+     03. 4-PLANE GRID ENGINE, RESAMPLING & UNDO/REDO
+     ========================================================================= */
+  function emptyCell() {
+    return { ch: '', fg: null, bg: null, density: 0 };
+  }
+
+  function isCellEmpty(c) {
+    return !c || (c.ch === '' && c.bg === null);
+  }
+
+  function cloneCell(c) {
+    return { ch: c.ch, fg: c.fg, bg: c.bg, density: c.density };
+  }
+
+  function makePlaneData(cols, rows) {
+    const arr = new Array(cols * rows);
+    for (let i = 0; i < arr.length; i++) arr[i] = emptyCell();
+    return arr;
+  }
+
+  const state = {
+    resIdx: 1,       // 2X (160x90)
+    aspectIdx: 0,    // 16:9
+    cols: 160,
+    rows: 90,
+    cellW: 7,
+    cellH: 10,
+
+    activePlane: 2,
+    planes: PLANE_META.map(m => ({
+      id: m.id,
+      name: m.name,
+      color: m.color,
+      visible: true,
+      locked: false,
+      patch: 'NORMAL',
+      cells: makePlaneData(160, 90)
+    })),
+
+    tool: 'sculpt',
+    symIdx: 0,
+    lexiconIdx: 0,
+    selectedGlyph: '◈',
+    fg: '#e6e3da',
+    bg: null,
+
+    sculptBevel: true,
+    sculptLex: false,
+    eraseChip: true,
+    geomSolid: true,
+
+    texIdx: 5,       // LIMESTONE
+    fontIdx: 0,      // MONOLITH
+    typeBandIdx: 0,  // AMBER
+    typeText: 'QUIET MACHINERY',
+    stampIdx: 0,     // THE CANTOR
+    overlayIdx: 0,   // REPLACE
+    stampFlipX: false,
+
+    knobs: {
+      brushSize: 0.22,
+      brushDensity: 0.78,
+      texScale: 0.45,
+      texDensity: 0.65,
+      texSeed: 0.25,
+      texBrush: 0.35,
+      typeScale: 0.45,
+      typeTrack: 0.25,
+      stampScale: 0.30,
+      stampAngle: 0.0,
+      force: 0.55,
+      erosion: 0.40,
+      decay: 0.45
+    },
+
+    // Viewport transform
+    zoom: 1.0,
+    panX: 0,
+    panY: 0,
+    showGrid: false,
+    spaceHeld: false,
+    isPanning: false,
+    panStartX: 0,
+    panStartY: 0,
+
+    // Interactive cursor & ghost
+    hoverCol: -1,
+    hoverRow: -1,
+    isDrawing: false,
+    dragStartCol: -1,
+    dragStartRow: -1,
+    lastCol: -1,
+    lastRow: -1,
+
+    // Kinetic particles & resolution fatigue
+    pulseActive: false,
+    particles: [],
+    resMaster: null,
+    rezClicks: 0,
+    lastRezMs: 0,
+
+    // Undo / Redo (30 steps)
+    undoStack: [],
+    redoStack: [],
+
+    // A/B state scrubber
+    snapA: null,
+    snapB: null,
+    abMix: 0,
+    abPreviewActive: false,
+
+    // Image import preview
+    imp: {
+      active: false,
+      img: null,
+      modeIdx: 0,
+      threshold: 0.45,
+      contrast: 0.58,
+      bgFill: true,
+      previewPlanes: null
+    },
+
+    // Custom pixel-grid font foundry
+    foundry: {
+      open: false,
+      useCustom: false,
+      activeChar: 'A',
+      w: 12,
+      h: 16,
+      glyphs: {},
+      drawing: false,
+      paintVal: 1,
+      hoverX: -1,
+      hoverY: -1,
+      lastX: -1,
+      lastY: -1
+    },
+
+    dirty: true
+  };
+
+  function calcGridDims(resIdx, aspectIdx) {
+    const a = ASPECTS[aspectIdx];
+    const m = RESOLUTIONS[resIdx].mult;
+    return {
+      cols: Math.round(a.baseW * m),
+      rows: Math.round(a.baseH * m)
+    };
+  }
+
+  function snapshotState() {
+    return {
+      cols: state.cols,
+      rows: state.rows,
+      resIdx: state.resIdx,
+      aspectIdx: state.aspectIdx,
+      planes: state.planes.map(p => ({
+        visible: p.visible,
+        locked: p.locked,
+        patch: p.patch,
+        cells: p.cells.map(cloneCell)
+      }))
+    };
+  }
+
+  function restoreSnapshot(snap) {
+    state.cols = snap.cols;
+    state.rows = snap.rows;
+    state.resIdx = snap.resIdx;
+    state.aspectIdx = snap.aspectIdx;
+    for (let i = 0; i < 4; i++) {
+      state.planes[i].visible = snap.planes[i].visible;
+      state.planes[i].locked = snap.planes[i].locked;
+      state.planes[i].patch = snap.planes[i].patch;
+      state.planes[i].cells = snap.planes[i].cells.map(cloneCell);
+    }
+    syncResolutionUI();
+    renderPlaneStackUI();
+    resizeCanvasBacking();
+    state.dirty = true;
+  }
+
+  function pushUndo(keepResMaster = false) {
+    if (!keepResMaster) {
+      state.resMaster = null;
+      state.rezClicks = 0;
+    }
+    state.undoStack.push(snapshotState());
+    if (state.undoStack.length > 30) state.undoStack.shift();
+    state.redoStack.length = 0;
+    updateUndoUI();
+  }
+
+  function doUndo() {
+    if (state.undoStack.length === 0) return;
+    state.resMaster = null;
+    state.rezClicks = 0;
+    state.redoStack.push(snapshotState());
+    const prev = state.undoStack.pop();
+    restoreSnapshot(prev);
+    updateUndoUI();
+    showToast('UNDO');
+  }
+
+  function doRedo() {
+    if (state.redoStack.length === 0) return;
+    state.resMaster = null;
+    state.rezClicks = 0;
+    state.undoStack.push(snapshotState());
+    const next = state.redoStack.pop();
+    restoreSnapshot(next);
+    updateUndoUI();
+    showToast('REDO');
+  }
+
+  function cellMetricsForRes(resIdx) {
+    const w = resIdx === 0 ? 11 : (resIdx === 1 ? 8 : (resIdx === 2 ? 6 : 5));
+    const h = resIdx === 0 ? 16 : (resIdx === 1 ? 11 : (resIdx === 2 ? 8 : 7));
+    return { w, h };
+  }
+
+  function shedResolutionGravel(streak) {
+    const cols = state.cols, rows = state.rows;
+    const fritGlyphs = ['·', '∶', '▪', '░', '▒'];
+    const intensity = clamp((streak - 2) * 0.22, 0.22, 0.85);
+    const seed = Math.random() * 1000;
+    let spawned = 0;
+
+    for (let p = 0; p < 4; p++) {
+      const pl = state.planes[p];
+      if (!pl.visible || pl.locked) continue;
+      for (let r = rows - 2; r >= 0; r--) {
+        for (let c = 0; c < cols; c++) {
+          const cell = pl.cells[r * cols + c];
+          if (isCellEmpty(cell)) continue;
+          const below = pl.cells[(r + 1) * cols + c];
+          if (!isCellEmpty(below)) continue;
+
+          const h = hash2(c * 1.3, r * 1.9, seed + p * 11);
+          if (h < 0.08 + intensity * 0.14 && spawned < 180) {
+            const gCh = fritGlyphs[Math.floor(hash2(c, r, seed + 3) * fritGlyphs.length)];
+            const gFg = cell.fg || cell.bg || '#6e8277';
+            state.particles.push({
+              planeIdx: p,
+              x: c,
+              y: r + 0.5,
+              vx: (hash2(c, r, seed + 7) - 0.5) * 4.5,
+              vy: 7 + hash2(c, r, seed + 13) * 16,
+              ch: gCh,
+              fg: gFg,
+              bg: null,
+              life: 1.4 + Math.random() * 1.8,
+              gravel: true
+            });
+            spawned++;
+            // Gently chip occasional bottom-rim pebbles on heavy fatigue
+            if (h < intensity * 0.045) {
+              clearCell(p, c, r);
+            }
+          }
+        }
+      }
+    }
+    return spawned;
+  }
+
+  function resampleGrid(newResIdx, newAspectIdx) {
+    const { cols: nCols, rows: nRows } = calcGridDims(newResIdx, newAspectIdx);
+    if (nCols === state.cols && nRows === state.rows) return;
+    const isResChange = (newResIdx !== state.resIdx);
+
+    // Capture a clean source master before the first rescale so cycling 1X..4X preserves detail
+    if (!state.resMaster) {
+      state.resMaster = {
+        cols: state.cols,
+        rows: state.rows,
+        cellW: state.cellW,
+        cellH: state.cellH,
+        planes: state.planes.map(pl => pl.cells.map(cloneCell))
+      };
+    }
+
+    pushUndo(true);
+
+    const src = state.resMaster;
+    const dstMet = cellMetricsForRes(newResIdx);
+    const srcPhysW = src.cols * src.cellW;
+    const srcPhysH = src.rows * src.cellH;
+    const dstPhysW = nCols * dstMet.w;
+    const dstPhysH = nRows * dstMet.h;
+
+    // Aspect-preserving contain mapping so changing aspect never distorts artwork
+    const scale = Math.min(dstPhysW / Math.max(1, srcPhysW), dstPhysH / Math.max(1, srcPhysH));
+    const drawPhysW = srcPhysW * scale;
+    const drawPhysH = srcPhysH * scale;
+    const offX = (dstPhysW - drawPhysW) * 0.5;
+    const offY = (dstPhysH - drawPhysH) * 0.5;
+
+    for (let p = 0; p < 4; p++) {
+      const oldCells = src.planes[p];
+      const nextCells = makePlaneData(nCols, nRows);
+      for (let r = 0; r < nRows; r++) {
+        const y0 = ((r * dstMet.h - offY) / drawPhysH) * src.rows;
+        const y1 = (((r + 1) * dstMet.h - offY) / drawPhysH) * src.rows;
+        if (y1 <= 0 || y0 >= src.rows) continue;
+        const sr0 = clamp(Math.floor(y0), 0, src.rows - 1);
+        const sr1 = clamp(Math.max(sr0, Math.ceil(y1) - 1), 0, src.rows - 1);
+
+        for (let c = 0; c < nCols; c++) {
+          const x0 = ((c * dstMet.w - offX) / drawPhysW) * src.cols;
+          const x1 = (((c + 1) * dstMet.w - offX) / drawPhysW) * src.cols;
+          if (x1 <= 0 || x0 >= src.cols) continue;
+          const sc0 = clamp(Math.floor(x0), 0, src.cols - 1);
+          const sc1 = clamp(Math.max(sc0, Math.ceil(x1) - 1), 0, src.cols - 1);
+
+          // Density-priority area sampling preserves thin lines & sigils when downsampling
+          let best = null;
+          let bestScore = -1;
+          for (let sr = sr0; sr <= sr1; sr++) {
+            for (let sc = sc0; sc <= sc1; sc++) {
+              const cand = oldCells[sr * src.cols + sc];
+              if (isCellEmpty(cand)) continue;
+              const score = cand.density + (cand.ch && cand.ch !== ' ' ? 0.35 : 0) + (cand.fg === '#e6e3da' ? 0.25 : 0);
+              if (score > bestScore) {
+                bestScore = score;
+                best = cand;
+              }
+            }
+          }
+          if (best) nextCells[r * nCols + c] = cloneCell(best);
+        }
+      }
+      state.planes[p].cells = nextCells;
+    }
+
+    state.resIdx = newResIdx;
+    state.aspectIdx = newAspectIdx;
+    state.cols = nCols;
+    state.rows = nRows;
+    state.snapA = null;
+    state.snapB = null;
+    state.abPreviewActive = false;
+    updateABUI();
+    syncResolutionUI();
+    resizeCanvasBacking();
+
+    // If an image import preview is open, recompute cleanly from the original image at the new dims
+    if (state.imp.active && state.imp.img) {
+      computeImagePreview();
+      fitStage();
+      state.dirty = true;
+      showToast(`PREVIEW ${nCols}×${nRows}`);
+      return;
+    }
+
+    fitStage();
+
+    // Gravel / frit shedding after 2 consecutive resolution clicks
+    if (isResChange) {
+      const now = performance.now();
+      state.rezClicks = (now - state.lastRezMs < 4500) ? state.rezClicks + 1 : 1;
+      state.lastRezMs = now;
+      if (state.rezClicks >= 3) {
+        const count = shedResolutionGravel(state.rezClicks);
+        state.dirty = true;
+        showToast(count > 0 ? `GRID ${nCols}×${nRows} // SHEDDING FRITS` : `GRID ${nCols}×${nRows}`);
+        return;
+      }
+    }
+
+    state.dirty = true;
+    showToast(`GRID ${nCols}×${nRows}`);
+  }
+
+  function setCell(planeIdx, c, r, ch, fg, bg, density = 1) {
+    const pl = state.planes[planeIdx];
+    if (!pl || pl.locked) return;
+    if (c < 0 || c >= state.cols || r < 0 || r >= state.rows) return;
+    const cell = pl.cells[r * state.cols + c];
+    cell.ch = ch;
+    cell.fg = fg;
+    cell.bg = bg;
+    cell.density = clamp(density, 0, 1);
+  }
+
+  function clearCell(planeIdx, c, r) {
+    setCell(planeIdx, c, r, '', null, null, 0);
+  }
+
+  function symCoords(c, r) {
+    const out = [[c, r]];
+    const mode = SYMMETRIES[state.symIdx];
+    const mx = state.cols - 1 - c;
+    const my = state.rows - 1 - r;
+    if (mode === 'X') out.push([mx, r]);
+    else if (mode === 'Y') out.push([c, my]);
+    else if (mode === 'QUAD') {
+      out.push([mx, r], [c, my], [mx, my]);
+    }
+    return out;
+  }
+
+  /* =========================================================================
+     04. DRAWING PRIMITIVES & PROCEDURAL TEXTURAL BRUSHES
+     ========================================================================= */
+  const SCULPT_RAMP = ['·', '∶', '░', '▒', '▓', '█'];
+
+  function brushRadius() {
+    const base = 1 + Math.round(state.knobs.brushSize * 12);
+    return Math.max(1, Math.round(base * (0.7 + state.resIdx * 0.35)));
+  }
+
+  function recomputeBevelRegion(planeIdx, c0, r0, rad) {
+    const pl = state.planes[planeIdx];
+    if (!pl || pl.locked) return;
+    const minC = Math.max(0, c0 - rad - 2);
+    const maxC = Math.min(state.cols - 1, c0 + rad + 2);
+    const minR = Math.max(0, r0 - rad - 2);
+    const maxR = Math.min(state.rows - 1, r0 + rad + 2);
+    const lexChars = Array.from(GLYPH_LEXICONS[state.lexiconIdx].chars);
+
+    for (let r = minR; r <= maxR; r++) {
+      for (let c = minC; c <= maxC; c++) {
+        const idx = r * state.cols + c;
+        const cell = pl.cells[idx];
+        if (cell.density <= 0.05) continue;
+
+        const dL = c > 0 ? pl.cells[idx - 1].density : 0;
+        const dT = r > 0 ? pl.cells[idx - state.cols].density : 0;
+        const dR = c < state.cols - 1 ? pl.cells[idx + 1].density : 0;
+        const dB = r < state.rows - 1 ? pl.cells[idx + state.cols].density : 0;
+
+        const isTL = state.sculptBevel && (dL < 0.2 || dT < 0.2);
+        const isBR = state.sculptBevel && (dR < 0.2 || dB < 0.2);
+
+        if (isTL) {
+          cell.ch = cell.density > 0.65 ? '█' : '▓';
+          cell.fg = '#e6e3da';
+        } else if (isBR) {
+          cell.ch = '▓';
+          cell.fg = '#27342d';
+        } else if (state.sculptLex) {
+          const ch = QM_LEX_STREAM[(r * 13 + c) % QM_LEX_STREAM.length];
+          cell.ch = ch;
+          cell.fg = state.fg || '#c7d1cc';
+        } else {
+          const gIdx = clamp(Math.floor(cell.density * (SCULPT_RAMP.length - 1)), 0, SCULPT_RAMP.length - 1);
+          cell.ch = gIdx >= 4 ? lexChars[(c + r) % 4] : SCULPT_RAMP[gIdx];
+          cell.fg = state.fg || '#c7d1cc';
+        }
+      }
+    }
+  }
+
+  function sampleTextureCell(texName, c, r) {
+    const scale = 0.03 + state.knobs.texScale * 0.22;
+    const dens = state.knobs.texDensity;
+    const seed = Math.round(state.knobs.texSeed * 100);
+    const nx = c / Math.max(1, state.cols);
+    const ny = r / Math.max(1, state.rows);
+    const x = c * scale;
+    const y = r * scale;
+
+    if (texName === 'FLAMES') {
+      const warp = fbm(x * 1.1, y * 0.45 + seed * 0.1, seed, 3);
+      const tongue = fbm(x * 1.8 + warp * 2.2, y * 0.55 - 1.5, seed + 7, 3);
+      const heat = clamp((tongue * 0.78 + (1 - ny) * 0.18 + ny * 0.35) * (0.45 + dens * 0.9) - 0.18, 0, 1);
+      if (heat < 0.22) return null;
+      if (heat > 0.80) return { ch: (c + r) % 2 ? '^' : '*', fg: '#e6e3da', bg: '#4e3118', density: heat };
+      if (heat > 0.62) return { ch: ['^', '(', ')', '▓'][(c * 3 + r) % 4], fg: '#cc9e58', bg: '#4e3118', density: heat };
+      if (heat > 0.44) return { ch: ['~', '(', ')', '▒'][(c + r * 2) % 4], fg: '#a67a3c', bg: '#1a1109', density: heat };
+      return { ch: ['~', '░', '·'][(c + r) % 3], fg: '#883e34', bg: '#120a07', density: heat };
+    }
+
+    if (texName === 'SWAMP') {
+      const pool = fbm(x * 0.9, y * 1.35, seed + 11, 3);
+      const reed = fbm(x * 4.5, y * 0.35, seed + 29, 2);
+      const v = pool * (0.4 + dens * 0.85);
+      if (v < 0.20) return null;
+      if (reed > 0.72 && pool > 0.38) {
+        return { ch: '│', fg: '#4e8f60', bg: '#1c3625', density: 0.78 };
+      }
+      if (v > 0.62) return { ch: ['▒', '∶', '~'][(c + r) % 3], fg: '#4e8f60', bg: '#1c3625', density: v };
+      if (v > 0.40) return { ch: ['≈', '~', '·'][(c * 2 + r) % 3], fg: '#5d786a', bg: '#111d16', density: v };
+      return { ch: '·', fg: '#6e8277', bg: '#0c120f', density: v };
+    }
+
+    if (texName === 'OCEAN') {
+      const swell = Math.sin(y * 3.8 + fbm(x * 0.7, y * 0.9, seed + 41, 2) * 3.4) * 0.5 + 0.5;
+      const foam = fbm(x * 2.1, y * 1.8, seed + 53, 3);
+      const v = (swell * 0.65 + foam * 0.35) * (0.45 + dens * 0.85);
+      if (v < 0.18) return null;
+      if (v > 0.78) return { ch: ['≈', '░', '═'][(c + r) % 3], fg: '#e6e3da', bg: '#1a3242', density: v };
+      if (v > 0.58) return { ch: ['≈', '~', '═'][(c + r * 2) % 3], fg: '#c7d1cc', bg: '#1a3242', density: v };
+      if (v > 0.38) return { ch: ['~', '-', '·'][(c + r) % 3], fg: '#487e9e', bg: '#0d1b24', density: v };
+      return { ch: '·', fg: '#487e9e', bg: '#081016', density: v };
+    }
+
+    if (texName === 'ROT') {
+      const cellD = worley(x * 1.4, y * 1.4, seed + 67);
+      const spore = fbm(x * 2.3, y * 2.3, seed + 79, 3);
+      const v = ((1 - cellD) * 0.55 + spore * 0.45) * (0.4 + dens * 0.9);
+      if (v < 0.24) return null;
+      if (cellD < 0.22) return { ch: '%', fg: '#883e34', bg: '#1a0e0b', density: 0.85 };
+      if (v > 0.66) return { ch: ['#', '▒', '%'][(c + r) % 3], fg: '#4e8f60', bg: '#1c3625', density: v };
+      if (v > 0.46) return { ch: ['░', '∶', '▒'][(c * 3 + r) % 3], fg: '#a67a3c', bg: '#21150c', density: v };
+      return { ch: '·', fg: '#4e3118', bg: '#120d08', density: v };
+    }
+
+    if (texName === 'SAND') {
+      const dune = Math.sin((y * 4.2 + x * 0.9) + fbm(x * 0.6, y * 0.6, seed + 91, 2) * 2.5) * 0.5 + 0.5;
+      const grit = hash2(c, r, seed);
+      const v = (dune * 0.72 + grit * 0.28) * (0.4 + dens * 0.85);
+      if (v < 0.16) return null;
+      if (v > 0.76) return { ch: ['~', '░', ':'][(c + r) % 3], fg: '#cc9e58', bg: '#4e3118', density: v };
+      if (v > 0.50) return { ch: [':', ';', '·'][(c * 2 + r) % 3], fg: '#a67a3c', bg: '#26180c', density: v };
+      return { ch: ['.', '·'][(c + r) % 2], fg: '#6e8277', bg: '#140e08', density: v };
+    }
+
+    // LIMESTONE
+    const strata = fbm(x * 0.45, y * 2.6, seed + 103, 3);
+    const fissure = Math.abs(fbm(x * 2.4, y * 0.35, seed + 127, 2) - 0.5);
+    const pock = hash2(c * 1.3, r * 1.7, seed + 5);
+    const v = strata * (0.45 + dens * 0.85);
+    if (v < 0.18 && fissure > 0.04) return null;
+    if (fissure < 0.028) return { ch: '│', fg: '#050605', bg: '#161f1a', density: 0.9 };
+    if (pock > 0.94) return { ch: '+', fg: '#e6e3da', bg: '#27342d', density: 0.85 };
+    if (v > 0.68) return { ch: ['▓', '─', '▒'][(c + r) % 3], fg: '#c7d1cc', bg: '#27342d', density: v };
+    if (v > 0.44) return { ch: ['▒', '░', '─'][(c * 2 + r) % 3], fg: '#5d786a', bg: '#151d18', density: v };
+    return { ch: '░', fg: '#6e8277', bg: '#0c100e', density: v };
+  }
+
+  function applyBrushAt(c0, r0) {
+    const pIdx = state.activePlane;
+    if (state.planes[pIdx].locked) return;
+    const pts = symCoords(c0, r0);
+
+    if (state.tool === 'sculpt') {
+      const rad = brushRadius();
+      const targetD = clamp(state.knobs.brushDensity, 0.15, 1);
+      for (const [cx, cy] of pts) {
+        for (let dy = -rad; dy <= rad; dy++) {
+          for (let dx = -rad; dx <= rad; dx++) {
+            const dist = Math.hypot(dx, dy);
+            if (dist > rad + 0.25) continue;
+            const nc = cx + dx, nr = cy + dy;
+            if (nc < 0 || nc >= state.cols || nr < 0 || nr >= state.rows) continue;
+            const fall = clamp(1 - dist / (rad + 0.8), 0.15, 1);
+            const cell = state.planes[pIdx].cells[nr * state.cols + nc];
+            cell.density = Math.max(cell.density, targetD * fall);
+            if (state.bg !== null) cell.bg = state.bg;
+          }
+        }
+        recomputeBevelRegion(pIdx, cx, cy, rad);
+      }
+    } else if (state.tool === 'glyph') {
+      const rad = Math.max(0, brushRadius() - 1);
+      for (const [cx, cy] of pts) {
+        if (rad <= 0) {
+          setCell(pIdx, cx, cy, state.selectedGlyph, state.fg, state.bg, state.knobs.brushDensity);
+        } else {
+          for (let dy = -rad; dy <= rad; dy++) {
+            for (let dx = -rad; dx <= rad; dx++) {
+              if (Math.hypot(dx, dy) <= rad + 0.25) {
+                setCell(pIdx, cx + dx, cy + dy, state.selectedGlyph, state.fg, state.bg, state.knobs.brushDensity);
+              }
+            }
+          }
+        }
+      }
+    } else if (state.tool === 'erase') {
+      const rad = brushRadius();
+      const chip = state.eraseChip;
+      for (const [cx, cy] of pts) {
+        for (let dy = -rad; dy <= rad; dy++) {
+          for (let dx = -rad; dx <= rad; dx++) {
+            const dist = Math.hypot(dx, dy);
+            if (dist > rad + 0.35) continue;
+            const nc = cx + dx, nr = cy + dy;
+            if (nc < 0 || nc >= state.cols || nr < 0 || nr >= state.rows) continue;
+            if (!chip) {
+              clearCell(pIdx, nc, nr);
+            } else {
+              const normD = dist / (rad + 0.5);
+              const n = hash2(nc * 1.7, nr * 2.3, Math.floor(performance.now() * 0.02));
+              if (normD < 0.45 || n > normD * 0.85) {
+                const cell = state.planes[pIdx].cells[nr * state.cols + nc];
+                if (normD < 0.55 || cell.density < 0.35) {
+                  clearCell(pIdx, nc, nr);
+                } else {
+                  cell.density *= 0.48;
+                  cell.ch = cell.density > 0.22 ? '░' : '·';
+                  cell.bg = null;
+                }
+              }
+            }
+          }
+        }
+      }
+    } else if (state.tool === 'tex') {
+      const rad = Math.max(1, Math.round((1 + state.knobs.texBrush * 18) * (0.7 + state.resIdx * 0.35)));
+      const texName = TEXTURE_MODES[state.texIdx];
+      for (const [cx, cy] of pts) {
+        for (let dy = -rad; dy <= rad; dy++) {
+          for (let dx = -rad; dx <= rad; dx++) {
+            const dist = Math.hypot(dx, dy);
+            if (dist > rad + 0.25) continue;
+            const nc = cx + dx, nr = cy + dy;
+            if (nc < 0 || nc >= state.cols || nr < 0 || nr >= state.rows) continue;
+            if (dist > rad * 0.72 && hash2(nc, nr, 17) < 0.45) continue;
+            const res = sampleTextureCell(texName, nc, nr);
+            if (res) setCell(pIdx, nc, nr, res.ch, res.fg, res.bg, res.density);
+          }
+        }
+      }
+    }
+    state.dirty = true;
+  }
+
+  function drawLineCells(c0, r0, c1, r1, callback) {
+    let x0 = c0, y0 = r0;
+    const dx = Math.abs(c1 - c0), sx = c0 < c1 ? 1 : -1;
+    const dy = -Math.abs(r1 - r0), sy = r0 < r1 ? 1 : -1;
+    let err = dx + dy;
+    while (true) {
+      callback(x0, y0);
+      if (x0 === c1 && y0 === r1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+  }
+
+  function applyLine(c0, r0, c1, r1) {
+    const pIdx = state.activePlane;
+    if (state.planes[pIdx].locked) return;
+    drawLineCells(c0, r0, c1, r1, (c, r) => {
+      for (const [sx, sy] of symCoords(c, r)) {
+        setCell(pIdx, sx, sy, state.selectedGlyph, state.fg, state.bg, state.knobs.brushDensity);
+      }
+    });
+    state.dirty = true;
+  }
+
+  function applyRect(c0, r0, c1, r1) {
+    const pIdx = state.activePlane;
+    if (state.planes[pIdx].locked) return;
+    const minC = Math.min(c0, c1), maxC = Math.max(c0, c1);
+    const minR = Math.min(r0, r1), maxR = Math.max(r0, r1);
+    for (let r = minR; r <= maxR; r++) {
+      for (let c = minC; c <= maxC; c++) {
+        const isBorder = (c === minC || c === maxC || r === minR || r === maxR);
+        if (!state.geomSolid && !isBorder) continue;
+        let ch = state.selectedGlyph;
+        if (!state.geomSolid) {
+          if (c === minC && r === minR) ch = '╔';
+          else if (c === maxC && r === minR) ch = '╗';
+          else if (c === minC && r === maxR) ch = '╚';
+          else if (c === maxC && r === maxR) ch = '╝';
+          else if (r === minR || r === maxR) ch = '═';
+          else ch = '║';
+        }
+        for (const [sx, sy] of symCoords(c, r)) {
+          setCell(pIdx, sx, sy, ch, state.fg, state.bg, state.knobs.brushDensity);
+        }
+      }
+    }
+    state.dirty = true;
+  }
+
+  function applyFloodFill(sc, sr) {
+    const pIdx = state.activePlane;
+    const pl = state.planes[pIdx];
+    if (pl.locked || sc < 0 || sc >= state.cols || sr < 0 || sr >= state.rows) return;
+    const start = pl.cells[sr * state.cols + sc];
+    const tCh = start.ch, tFg = start.fg, tBg = start.bg;
+    if (tCh === state.selectedGlyph && tFg === state.fg && tBg === state.bg) return;
+
+    const visited = new Uint8Array(state.cols * state.rows);
+    const stack = [[sc, sr]];
+    while (stack.length > 0) {
+      const [c, r] = stack.pop();
+      if (c < 0 || c >= state.cols || r < 0 || r >= state.rows) continue;
+      const idx = r * state.cols + c;
+      if (visited[idx]) continue;
+      const cell = pl.cells[idx];
+      if (cell.ch !== tCh || cell.fg !== tFg || cell.bg !== tBg) continue;
+      visited[idx] = 1;
+      setCell(pIdx, c, r, state.selectedGlyph, state.fg, state.bg, state.knobs.brushDensity);
+      stack.push([c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]);
+    }
+    state.dirty = true;
+  }
+
+  function fillPlaneWithTexture() {
+    const pIdx = state.activePlane;
+    if (state.planes[pIdx].locked) { showToast('PLANE LOCKED'); return; }
+    pushUndo();
+    const texName = TEXTURE_MODES[state.texIdx];
+    for (let r = 0; r < state.rows; r++) {
+      for (let c = 0; c < state.cols; c++) {
+        const res = sampleTextureCell(texName, c, r);
+        if (res) setCell(pIdx, c, r, res.ch, res.fg, res.bg, res.density);
+        else clearCell(pIdx, c, r);
+      }
+    }
+    state.dirty = true;
+    showToast(`FILLED // ${texName}`);
+  }
+
+  /* =========================================================================
+     05. CUSTOM ASCII FONT & AMIGA-STYLE TYPE ENGINE
+     ========================================================================= */
+  const typeOffCanvas = document.createElement('canvas');
+  const typeOffCtx = typeOffCanvas.getContext('2d', { willReadFrequently: true });
+
+  const BAND_SCHEMES = {
+    AMBER:  ['#e6e3da', '#cc9e58', '#a67a3c', '#883e34', '#4e3118', '#a67a3c'],
+    CYAN:   ['#e6e3da', '#c7d1cc', '#487e9e', '#4e8f60', '#1a3242', '#487e9e'],
+    MOSS:   ['#e6e3da', '#c7d1cc', '#4e8f60', '#5d786a', '#1c3625', '#4e8f60'],
+    VELLUM: ['#e6e3da', '#e6e3da', '#c7d1cc', '#5d786a', '#c7d1cc', '#e6e3da'],
+    DARK:   ['#27342d', '#1c3625', '#050605', '#27342d', '#4e3118', '#050605']
+  };
+
+  function rasterizeTextMask(text, fontPx, tracking, forceCustom = false) {
+    const chars = Array.from(text.toUpperCase());
+    if (chars.length === 0) return { w: 0, h: 0, mask: new Uint8Array(0) };
+    const useCustom = forceCustom || state.foundry.useCustom;
+    const charW = Math.max(6, Math.round(fontPx * 0.72));
+    const charH = Math.max(8, Math.round(fontPx * 1.05));
+    const adv = charW + tracking;
+    const w = Math.max(8, chars.length * adv + 4);
+    const h = Math.max(charH + 2, Math.round(fontPx * 1.15) + 2);
+
+    typeOffCanvas.width = w;
+    typeOffCanvas.height = h;
+    typeOffCtx.clearRect(0, 0, w, h);
+    typeOffCtx.fillStyle = '#000';
+    typeOffCtx.fillRect(0, 0, w, h);
+    typeOffCtx.fillStyle = '#fff';
+    typeOffCtx.textAlign = 'center';
+    typeOffCtx.textBaseline = 'middle';
+    // Use crisp non-bloated monospace geometry so M, A, E, R counters stay wide open
+    typeOffCtx.font = `bold ${fontPx}px 'DejaVu Sans Mono', 'Courier New', Menlo, monospace`;
+
+    let hasFallback = false;
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (ch === ' ') continue;
+      const customBmp = useCustom ? state.foundry.glyphs[ch] : null;
+      if (!customBmp || !hasFoundryGlyph(ch)) {
+        typeOffCtx.fillText(ch, 2 + i * adv + charW * 0.5, h * 0.52);
+        hasFallback = true;
+      }
+    }
+
+    const mask = new Uint8Array(w * h);
+    if (hasFallback) {
+      const data = typeOffCtx.getImageData(0, 0, w, h).data;
+      for (let i = 0; i < w * h; i++) {
+        mask[i] = data[i * 4] > 118 ? 1 : 0;
+      }
+    }
+
+    if (useCustom) {
+      const gw = state.foundry.w;
+      const gh = state.foundry.h;
+      const oy = Math.floor((h - charH) * 0.5);
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        if (ch === ' ') continue;
+        const bmp = state.foundry.glyphs[ch];
+        if (!bmp || !hasFoundryGlyph(ch)) continue;
+        const ox = 2 + i * adv;
+        for (let dy = 0; dy < charH; dy++) {
+          const gy = clamp(Math.floor(((dy + 0.5) / charH) * gh), 0, gh - 1);
+          const ty = oy + dy;
+          if (ty < 0 || ty >= h) continue;
+          for (let dx = 0; dx < charW; dx++) {
+            const gx = clamp(Math.floor(((dx + 0.5) / charW) * gw), 0, gw - 1);
+            if (bmp[gy * gw + gx]) {
+              const tx = ox + dx;
+              if (tx >= 0 && tx < w) mask[ty * w + tx] = 1;
+            }
+          }
+        }
+      }
+    }
+
+    return { w, h, mask };
+  }
+
+  function buildTypeCells(opts = null) {
+    const raw = ((opts && opts.text !== undefined) ? opts.text : (state.typeText || '')).trim().toUpperCase();
+    if (!raw) return [];
+    let style = (opts && opts.style) ? opts.style : FONT_STYLES[state.fontIdx];
+    const bandKey = (opts && opts.bandKey) ? opts.bandKey : TYPE_BANDS[state.typeBandIdx];
+    const scheme = BAND_SCHEMES[bandKey];
+    const scaleFactor = 0.7 + state.knobs.typeScale * 2.1;
+    const track = (opts && opts.track !== undefined) ? opts.track : Math.round(state.knobs.typeTrack * 6);
+    const out = [];
+
+    if (style === 'CONDUIT TITLE') {
+      const sp = ' '.repeat(Math.min(3, Math.floor(track / 2)));
+      const tracked = Array.from(raw).join(sp);
+      const line = `── ◈ ${tracked} ◈ ──`;
+      const half = Math.floor(line.length / 2);
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === ' ') continue;
+        const isOrn = (i < 5 || i >= line.length - 5);
+        out.push({
+          dc: i - half, dr: 0,
+          ch,
+          fg: isOrn ? (ch === '◈' ? '#e6e3da' : '#5d786a') : (state.fg || '#e6e3da'),
+          bg: state.bg,
+          density: 1
+        });
+      }
+      return out;
+    }
+
+    const basePx = Math.round((11 + state.resIdx * 4.5) * scaleFactor);
+    const fontPx = (opts && opts.fontPx) ? opts.fontPx : clamp(basePx, 9, 44);
+    const { w, h, mask } = rasterizeTextMask(raw, fontPx, track, !!(opts && opts.forceCustom));
+    const hw = Math.floor(w / 2), hh = Math.floor(h / 2);
+    const at = (x, y) => (x >= 0 && x < w && y >= 0 && y < h) ? mask[y * w + x] : 0;
+
+    if (style === 'MONOLITH') {
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (!at(x, y)) continue;
+          const tl = !at(x - 1, y) || !at(x, y - 1);
+          const br = !at(x + 1, y) || !at(x, y + 1);
+          let ch = '▓', fg = state.fg || '#c7d1cc', bg = state.bg;
+          if (tl) { ch = '█'; fg = '#e6e3da'; }
+          else if (br) { ch = '▒'; fg = '#5d786a'; }
+          out.push({ dc: x - hw, dr: y - hh, ch, fg, bg, density: tl ? 1 : 0.78 });
+        }
+      }
+    } else if (style === 'AMIGA COPPER') {
+      // 1-cell obsidian shadow first
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (at(x, y) && !at(x + 1, y + 1)) {
+            out.push({ dc: x + 1 - hw, dr: y + 1 - hh, ch: ' ', fg: '#050605', bg: '#050605', density: 1 });
+          }
+        }
+      }
+      for (let y = 0; y < h; y++) {
+        const bandCol = scheme[Math.floor((y / Math.max(1, h - 1)) * (scheme.length - 1))];
+        const hiCol = scheme[0];
+        for (let x = 0; x < w; x++) {
+          if (!at(x, y)) continue;
+          const topEdge = !at(x, y - 1);
+          const botEdge = !at(x, y + 1);
+          const ch = topEdge ? '▀' : (botEdge ? '▄' : ((y % 2 === 0) ? '█' : '▓'));
+          out.push({
+            dc: x - hw, dr: y - hh,
+            ch,
+            fg: topEdge ? hiCol : bandCol,
+            bg: '#050605',
+            density: 0.95
+          });
+        }
+      }
+    } else if (style === 'CHISEL BOX') {
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (!at(x, y)) continue;
+          const u = at(x, y - 1), d = at(x, y + 1), l = at(x - 1, y), r = at(x + 1, y);
+          const isEdge = !(u && d && l && r);
+          let ch = '╬';
+          if (isEdge) {
+            if (!u && !l && r && d) ch = '╔';
+            else if (!u && !r && l && d) ch = '╗';
+            else if (!d && !l && r && u) ch = '╚';
+            else if (!d && !r && l && u) ch = '╝';
+            else if ((!u || !d) && l && r) ch = '═';
+            else if ((!l || !r) && u && d) ch = '║';
+            else if (!u && d) ch = '╦';
+            else if (!d && u) ch = '╩';
+            else if (!l && r) ch = '╠';
+            else if (!r && l) ch = '╣';
+            else ch = '◈';
+          } else {
+            ch = ((x + y) % 3 === 0) ? '┼' : '░';
+          }
+          out.push({
+            dc: x - hw, dr: y - hh,
+            ch,
+            fg: isEdge ? (state.fg || '#e6e3da') : '#5d786a',
+            bg: state.bg,
+            density: isEdge ? 0.95 : 0.45
+          });
+        }
+      }
+    } else if (style === 'SHARD STENCIL') {
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (!at(x, y)) continue;
+          // Diagonal stencil cleaves & chipped corners
+          if ((x + y * 2) % 9 === 0) continue;
+          const n = hash2(x, y, 42);
+          const edge = !at(x - 1, y) || !at(x + 1, y) || !at(x, y - 1) || !at(x, y + 1);
+          if (edge && n < 0.28) continue;
+          const ch = edge ? (n > 0.65 ? '╱' : '╲') : (n > 0.72 ? '▓' : '█');
+          out.push({
+            dc: x - hw, dr: y - hh,
+            ch,
+            fg: edge ? '#c45858' : (state.fg || '#c7d1cc'),
+            bg: state.bg,
+            density: edge ? 0.7 : 0.92
+          });
+        }
+      }
+    } else if (style === 'LEXICON FILL') {
+      const isLightBg = (bandKey === 'VELLUM');
+      const cellBg = isLightBg ? '#e6e3da' : (bandKey === 'AMBER' ? '#4e3118' : (bandKey === 'CYAN' ? '#1a3242' : (bandKey === 'MOSS' ? '#1c3625' : '#050605')));
+      const cellFg = isLightBg ? '#050605' : (bandKey === 'DARK' ? '#c7d1cc' : '#e6e3da');
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (!at(x, y)) continue;
+          const ch = QM_LEX_STREAM[(y * 17 + x) % QM_LEX_STREAM.length];
+          out.push({
+            dc: x - hw, dr: y - hh,
+            ch,
+            fg: cellFg,
+            bg: cellBg,
+            density: 0.95
+          });
+        }
+      }
+    }
+    return out;
+  }
+
+  function stampCellsToPlane(planeIdx, centerC, centerR, cells) {
+    if (state.planes[planeIdx].locked) { showToast('PLANE LOCKED'); return false; }
+    for (let i = 0; i < cells.length; i++) {
+      const it = cells[i];
+      const tc = centerC + it.dc;
+      const tr = centerR + it.dr;
+      if (it.carve) clearCell(planeIdx, tc, tr);
+      else setCell(planeIdx, tc, tr, it.ch, it.fg, it.bg, it.density);
+    }
+    state.dirty = true;
+    return true;
+  }
+
+  /* =========================================================================
+     06. SPECTRE & RELIC PROCEDURAL STAMP BANK (RESOLUTION-INDEPENDENT)
+     ========================================================================= */
+  function evalStampPoint(id, u, v, c, r) {
+    // Returns { d: 0..1, zone: 0..3, ch: optional, fg: optional, bg: optional, sigil: bool }
+    const au = Math.abs(u);
+
+    if (id === 'cantor') {
+      // Peaked gothic cowl, pitch-black hood void, twin piercing vellum eyes, vertical cloak flutes, brow & chest ◈
+      const peakY = -0.92;
+      const hoodHalfW = v < -0.22
+        ? clamp(((v - peakY) / 0.70) * 0.44, 0, 0.44)
+        : 0.44 + Math.pow(clamp((v + 0.22) / 1.18, 0, 1), 0.72) * 0.42;
+      if (v < peakY || v > 0.96 || au > hoodHalfW) return null;
+
+      // Pitch-black cowl opening
+      const faceDist = Math.hypot(u / 0.23, (v + 0.42) / 0.24);
+      if (faceDist < 0.96) {
+        const eyeL = Math.hypot((u + 0.085) / 0.042, (v + 0.42) / 0.026);
+        const eyeR = Math.hypot((u - 0.085) / 0.042, (v + 0.42) / 0.026);
+        if (eyeL < 1 || eyeR < 1) {
+          return { d: 1, zone: 3, ch: '█', fg: '#e6e3da', bg: '#050605', sigil: true };
+        }
+        return { d: 0.9, zone: 0, ch: ' ', fg: '#27342d', bg: '#050605', sigil: false };
+      }
+
+      // Brow ◈ and chest ◈ sigils
+      if (Math.hypot(u, v + 0.70) < 0.065 || Math.hypot(u, v - 0.14) < 0.085) {
+        return { d: 1, zone: 3, ch: '◈', fg: '#e6e3da', bg: '#1c3625', sigil: true };
+      }
+
+      // Outer silhouette rim
+      const rim = hoodHalfW - au;
+      if (rim < 0.065 || v > 0.90) {
+        return { d: 0.92, zone: 1, ch: '▓', fg: '#c7d1cc', bg: '#050605', sigil: false };
+      }
+      // Vertical cloak flutes
+      const flute = Math.cos(u * 26.0 + Math.sin(v * 3.5) * 0.6);
+      if (flute > 0.35) {
+        return { d: 0.74, zone: 1, ch: '║', fg: '#4e8f60', bg: '#0c1510', sigil: false };
+      }
+      return { d: 0.52, zone: 0, ch: ((c + r) % 2 === 0) ? '▒' : '░', fg: '#5d786a', bg: '#050605', sigil: false };
+    }
+
+    if (id === 'eidolon') {
+      // Spliced limestone wraith with twin hollow rings ⊙ ⊙ and ragged cross-axis
+      const spliceShift = (Math.floor((v + 1) * 5) % 2 === 0 ? 0.05 : -0.05);
+      const su = u + spliceShift;
+      const bodyW = 0.56 * Math.cos(clamp(v * 0.85, -1, 1) * 1.2) + 0.12;
+      if (Math.abs(su) > bodyW || Math.abs(v) > 0.92) return null;
+      const eL = Math.hypot(su + 0.17, v + 0.25);
+      const eR = Math.hypot(su - 0.17, v + 0.25);
+      if (eL < 0.08 || eR < 0.08) {
+        return { d: 1, zone: 3, ch: '⊙', fg: '#e6e3da', bg: '#050605', sigil: true };
+      }
+      const isCross = Math.abs(su) < 0.055 || Math.abs(v - 0.18) < 0.055;
+      if (isCross) return { d: 0.9, zone: 2, ch: '╬', fg: '#c7d1cc', bg: '#27342d', sigil: true };
+      const rib = Math.sin(v * 22) * Math.cos(su * 14);
+      if (rib > 0.18) return { d: 0.68, zone: 1, ch: '▓', fg: '#5d786a', bg: '#151c18', sigil: false };
+      return { d: 0.38, zone: 0, ch: '░', fg: '#6e8277', bg: null, sigil: false };
+    }
+
+    if (id === 'siltwraith') {
+      // Weathered amber/cyan hooded silhouette dissolving at hem
+      const w = v < -0.2 ? 0.34 : 0.34 + (v + 0.2) * 0.36;
+      if (au > w || v < -0.88 || v > 0.92) return null;
+      const dissolve = clamp((v - 0.22) / 0.72, 0, 1);
+      if (dissolve > 0 && hash2(c * 1.3, r * 1.7, 9) < dissolve * 0.88) return null;
+      const head = Math.hypot(u / 0.20, (v + 0.48) / 0.22);
+      if (head < 0.85) return { d: 0.88, zone: 2, ch: '▒', fg: '#487e9e', bg: '#1a3242', sigil: false };
+      const isRim = w - au < 0.06;
+      if (isRim) return { d: 0.9, zone: 1, ch: '▓', fg: '#cc9e58', bg: '#4e3118', sigil: false };
+      return {
+        d: clamp(0.75 - dissolve * 0.5, 0.2, 0.8),
+        zone: v < 0.1 ? 2 : 1,
+        ch: dissolve > 0.35 ? '·' : ((c + r) % 2 ? '░' : '∶'),
+        fg: v < 0.1 ? '#487e9e' : '#a67a3c',
+        bg: dissolve > 0.4 ? null : '#19130b',
+        sigil: false
+      };
+    }
+
+    if (id === 'citadel') {
+      // Reference A ziggurat/temple silhouette with stepped tiers, embrasures & needle spires
+      const qx = Math.floor((u + 1) * 9) / 9 - 0.5;
+      const tier = Math.abs(Math.floor(u * 7)) / 7;
+      const spireHash = hash2(Math.floor((u + 1) * 14), 3, 12);
+      const roof = -0.88 + tier * 1.05 + (spireHash > 0.75 ? -0.18 : 0.06);
+      const isCenterSpire = au < 0.045 && v >= -0.96;
+      if (!isCenterSpire && (v < roof || v > 0.92 || au > 0.92)) return null;
+      const isWindow = (Math.floor((v + 1) * 11) % 2 === 0) && (Math.abs(((u + 1) * 11) % 1 - 0.5) < 0.14) && v > roof + 0.14;
+      if (isWindow) return { d: 0.95, zone: 3, ch: ' ', fg: '#050605', bg: '#050605', sigil: false };
+      const isEdge = v < roof + 0.06 || isCenterSpire;
+      return {
+        d: isEdge ? 0.95 : 0.75,
+        zone: v < -0.15 ? 2 : 1,
+        ch: isEdge ? '█' : ((Math.floor((v + 1) * 12) % 2 === 0) ? '▓' : '▒'),
+        fg: isEdge ? '#cc9e58' : (v < 0.1 ? '#a67a3c' : '#883e34'),
+        bg: '#4e3118',
+        sigil: isCenterSpire
+      };
+    }
+
+    if (id === 'tombstone') {
+      // Stepped stele slab with upper obsidian scrying oculus
+      const step = v < -0.62 ? 0.36 : (v < -0.36 ? 0.54 : 0.68);
+      if (au > step || v < -0.86 || v > 0.90) return null;
+      const oculus = Math.hypot(u / 0.18, (v + 0.25) / 0.18);
+      if (oculus < 1.0) {
+        if (oculus > 0.76) return { d: 1, zone: 3, ch: '◎', fg: '#e6e3da', bg: '#1c3625', sigil: true };
+        if (oculus < 0.26) return { d: 1, zone: 3, ch: '◈', fg: '#487e9e', bg: '#050605', sigil: true };
+        return { d: 0.9, zone: 0, ch: ' ', fg: '#050605', bg: '#050605', sigil: false };
+      }
+      const wear = hash2(c, r, 33);
+      if (step - au < 0.07 && wear < 0.22) return null;
+      const isRim = step - au < 0.06 || v > 0.84 || v < -0.80;
+      return {
+        d: isRim ? 0.92 : 0.62,
+        zone: 0,
+        ch: isRim ? '▓' : (wear > 0.8 ? '┼' : '▒'),
+        fg: isRim ? '#c7d1cc' : '#5d786a',
+        bg: '#1c3625',
+        sigil: false
+      };
+    }
+
+    if (id === 'scrying') {
+      // Octagonal calibrated hardware bezel with potentiometer ticks & central ◈ (from stele.html II. SEAL)
+      const oct = regularPolySDF(u, v, 8, 0.82, PI / 8);
+      const rad = Math.hypot(u, v);
+      const ang = Math.atan2(v, u);
+      if (oct > 0.05) return null;
+      if (Math.abs(oct) < 0.055) return { d: 1, zone: 0, ch: '█', fg: '#e6e3da', bg: '#1c3625', sigil: true };
+      const innerOct = Math.abs(regularPolySDF(u, v, 8, 0.56, 0));
+      if (innerOct < 0.04) return { d: 0.88, zone: 1, ch: '▓', fg: '#a67a3c', bg: null, sigil: false };
+      if (rad > 0.64 && rad < 0.78 && Math.abs(Math.cos(ang * 12)) > 0.90) {
+        return { d: 0.95, zone: 3, ch: '▪', fg: '#c45858', bg: null, sigil: true };
+      }
+      if (rad < 0.14) return { d: 1, zone: 3, ch: '◈', fg: '#e6e3da', bg: '#050605', sigil: true };
+      if (Math.abs(rad - 0.34) < 0.035) return { d: 0.8, zone: 2, ch: '┼', fg: '#487e9e', bg: null, sigil: false };
+      if ((Math.abs(u) < 0.03 || Math.abs(v) < 0.03) && rad > 0.16 && rad < 0.76) {
+        return { d: 0.6, zone: 0, ch: Math.abs(u) < 0.03 ? '║' : '═', fg: '#5d786a', bg: null, sigil: false };
+      }
+      return null;
+    }
+
+    if (id === 'tapers') {
+      // KAMEN candle choir & Kigal sub-pillar
+      if (v > 0.52 && v < 0.90 && au < 0.68) {
+        const rim = v < 0.58 || v > 0.85 || au > 0.62;
+        return { d: rim ? 0.9 : 0.65, zone: 0, ch: rim ? '═' : '▓', fg: rim ? '#c7d1cc' : '#4e3118', bg: '#15120d', sigil: false };
+      }
+      const candles = [-0.46, -0.23, 0, 0.23, 0.46];
+      const heights = [-0.15, -0.42, -0.68, -0.42, -0.15];
+      for (let i = 0; i < candles.length; i++) {
+        const dx = Math.abs(u - candles[i]);
+        const top = heights[i];
+        if (dx < 0.07 && v >= top && v <= 0.54) {
+          return { d: 0.85, zone: 1, ch: dx < 0.025 ? '║' : '█', fg: '#e6e3da', bg: '#4e3118', sigil: false };
+        }
+        const flameD = Math.hypot((u - candles[i]) / 0.065, (v - (top - 0.12)) / 0.12);
+        if (flameD < 1.0) {
+          return {
+            d: 1,
+            zone: 3,
+            ch: flameD < 0.45 ? '◈' : '^',
+            fg: flameD < 0.45 ? '#e6e3da' : '#cc9e58',
+            bg: '#883e34',
+            sigil: true
+          };
+        }
+      }
+      return null;
+    }
+
+    if (id === 'sigilblade') {
+      // Vertical cleaving blade ◈═╬═◈ (rotatable via ANGLE dial)
+      if (au < 0.065 && Math.abs(v) < 0.92) {
+        const isNode = Math.abs(v) > 0.78 || Math.abs(v) < 0.08;
+        return { d: 1, zone: 3, ch: isNode ? '◈' : '║', fg: '#e6e3da', bg: '#050605', sigil: true };
+      }
+      if (Math.abs(v) < 0.065 && au < 0.42) {
+        return { d: 0.95, zone: 1, ch: au > 0.34 ? '◈' : '═', fg: '#cc9e58', bg: '#050605', sigil: true };
+      }
+      if (au < 0.11 && Math.abs(v) < 0.11) {
+        return { d: 1, zone: 3, ch: '╬', fg: '#e6e3da', bg: '#883e34', sigil: true };
+      }
+      return null;
+    }
+
+    if (id === 'monolith') {
+      // Harvested from stele.html I. MONOLITH
+      const yNorm = clamp((v + 0.86) / 1.72, 0, 1);
+      const stepQ = Math.floor(yNorm * 5) / 5;
+      const outerW = 0.44 + stepQ * 0.34;
+      if (au > outerW || v < -0.86 || v > 0.86) return null;
+      const inDoor = au < 0.23 && v > -0.28 && v < 0.78;
+      if (inDoor) return { d: 0.95, zone: 0, ch: ' ', fg: '#050605', bg: '#050605', sigil: false };
+      const isFrame = (outerW - au < 0.06) || (v < -0.78) || (v > 0.78) || (au < 0.29 && v > -0.34);
+      if (isFrame) return { d: 0.95, zone: 0, ch: '█', fg: '#c7d1cc', bg: '#1c3625', sigil: false };
+      const rib = Math.cos((au - 0.23) * 32);
+      return { d: 0.72, zone: 1, ch: rib > 0.2 ? '║' : '▒', fg: '#4e8f60', bg: '#0c1510', sigil: false };
+    }
+
+    if (id === 'pareidolia') {
+      // Harvested from stele.html III. MOSAIC Pareidolia Mask
+      const skull = Math.hypot(au / 0.56, (v + 0.04) / 0.76);
+      if (skull > 1.0) return null;
+      const eye = Math.hypot((au - 0.20) / 0.11, (v + 0.14) / 0.075);
+      if (eye < 1.0) {
+        return eye < 0.38
+          ? { d: 1, zone: 3, ch: '◈', fg: '#e6e3da', bg: '#050605', sigil: true }
+          : { d: 0.9, zone: 0, ch: ' ', fg: '#050605', bg: '#050605', sigil: false };
+      }
+      if (au < 0.18 && Math.abs(v - 0.34) < 0.04) return { d: 0.9, zone: 0, ch: '═', fg: '#050605', bg: '#050605', sigil: false };
+      const brow = Math.abs(v + 0.24 - Math.cos(au * 5.5) * 0.05) < 0.045 && au < 0.38;
+      if (brow) return { d: 0.95, zone: 1, ch: '▓', fg: '#cc9e58', bg: '#4e3118', sigil: false };
+      const relief = 1 - skull;
+      return {
+        d: clamp(0.35 + relief * 0.65, 0.2, 1),
+        zone: relief > 0.5 ? 2 : 0,
+        ch: relief > 0.6 ? '▓' : (relief > 0.35 ? '▒' : '░'),
+        fg: relief > 0.5 ? '#c7d1cc' : '#5d786a',
+        bg: '#141a17',
+        sigil: false
+      };
+    }
+
+    if (id === 'ribcage') {
+      // Harvested from stele.html IV. STRATA Fossil Ribcage
+      if (au > 0.62 || Math.abs(v) > 0.80) return null;
+      if (au < 0.055) return { d: 0.95, zone: 0, ch: '╬', fg: '#e6e3da', bg: '#27342d', sigil: true };
+      const arch = v + Math.pow(au, 1.55) * 0.85;
+      const ribPhase = Math.abs(((arch * 9) % 1 + 1) % 1 - 0.5);
+      const reach = 0.54 * Math.cos(clamp(v / 0.82, -1, 1) * PI * 0.44);
+      if (au <= reach && ribPhase > 0.32) {
+        return { d: 0.85, zone: 1, ch: ribPhase > 0.43 ? '▓' : '▒', fg: '#c7d1cc', bg: '#1c2420', sigil: false };
+      }
+      return null;
+    }
+
+    if (id === 'obelisk') {
+      // Harvested from stele.html V. OBELISK
+      if (v < -0.90 || v > 0.88) return null;
+      if (v < -0.56) {
+        const w = ((v + 0.90) / 0.34) * 0.16;
+        if (au <= w) return { d: 0.95, zone: 3, ch: '▲', fg: '#e6e3da', bg: '#4e3118', sigil: true };
+      } else if (v <= 0.72) {
+        const w = 0.15 + ((v + 0.56) / 1.28) * 0.07;
+        if (au <= w) {
+          if (au < 0.04) return { d: 0.9, zone: 2, ch: '◈', fg: '#487e9e', bg: '#050605', sigil: true };
+          return { d: 0.8, zone: 0, ch: w - au < 0.04 ? '║' : '▓', fg: '#c7d1cc', bg: '#1c3625', sigil: false };
+        }
+        const bar = Math.abs((((v + 0.56) * 5) % 1 + 1) % 1 - 0.5) > 0.42;
+        if (bar && au < 0.44) return { d: 0.8, zone: 1, ch: '═', fg: '#a67a3c', bg: null, sigil: false };
+      } else {
+        const pw = v < 0.80 ? 0.34 : 0.48;
+        if (au <= pw) return { d: 0.85, zone: 0, ch: '▓', fg: '#5d786a', bg: '#1c3625', sigil: false };
+      }
+      return null;
+    }
+
+    if (id === 'eclipse') {
+      // Harvested from stele.html VIII. HORIZON
+      const rad = Math.hypot(u, v);
+      if (rad < 0.34) return { d: 0.95, zone: 0, ch: ' ', fg: '#050605', bg: '#050605', sigil: false };
+      if (rad > 0.94) return null;
+      if (rad < 0.40) return { d: 1, zone: 3, ch: '█', fg: '#e6e3da', bg: '#4e8f60', sigil: true };
+      const wave = Math.sin(rad * 26);
+      const ray = Math.cos(Math.atan2(v, u) * 12);
+      if (wave > 0.2 || (ray > 0.78 && rad < 0.78)) {
+        return {
+          d: clamp(1 - rad * 0.75, 0.2, 0.9),
+          zone: rad < 0.62 ? 1 : 2,
+          ch: rad < 0.55 ? '┼' : (ray > 0.78 ? '◈' : '∶'),
+          fg: rad < 0.58 ? '#4e8f60' : '#487e9e',
+          bg: null,
+          sigil: false
+        };
+      }
+      return null;
+    }
+    return null;
+  }
+
+  function buildStampCells(stampId, overlayStyle, scaleNorm, angleNorm, flipX) {
+    const scale = 0.5 + scaleNorm * 2.5;
+    const baseR = Math.round(Math.min(state.cols, state.rows) * 0.34 * scale);
+    const halfH = clamp(baseR, 6, Math.floor(state.rows * 0.9));
+    // Correct for monospace cell aspect ratio (~0.68) so circles & silhouettes stay true
+    const halfW = clamp(Math.round(halfH * 1.42), 8, Math.floor(state.cols * 0.9));
+    const ang = (angleNorm - 0.0) * TAU;
+    const cosA = Math.cos(-ang), sinA = Math.sin(-ang);
+
+    const out = [];
+    const stainBgs = ['#1c3625', '#4e3118', '#1a3242', '#883e34'];
+    const stainFgs = ['#4e8f60', '#cc9e58', '#487e9e', '#e6e3da'];
+
+    for (let dr = -halfH; dr <= halfH; dr++) {
+      for (let dc = -halfW; dc <= halfW; dc++) {
+        let nu = dc / Math.max(1, halfW);
+        let nv = dr / Math.max(1, halfH);
+        if (flipX) nu = -nu;
+        const u = nu * cosA - nv * sinA;
+        const v = nu * sinA + nv * cosA;
+        const hit = evalStampPoint(stampId, u, v, dc + halfW, dr + halfH);
+        if (!hit) continue;
+
+        if (overlayStyle === 'CARVE VOID') {
+          out.push({ dc, dr, carve: true, ch: '', fg: null, bg: null, density: 0 });
+        } else if (overlayStyle === 'DARK MONOLITH') {
+          // Reference A: Solid #050605 backing + etched dark-to-verdigris/stone micro-ASCII
+          if (hit.ch === ' ') {
+            out.push({ dc, dr, ch: ' ', fg: '#050605', bg: '#050605', density: hit.d });
+          } else {
+            const lexCh = hit.sigil ? hit.ch : QM_LEX_STREAM[((dr + halfH) * 19 + (dc + halfW)) % QM_LEX_STREAM.length];
+            const fg = hit.sigil ? '#e6e3da' : (hit.d > 0.82 ? '#c7d1cc' : (hit.d > 0.62 ? '#4e8f60' : '#5d786a'));
+            out.push({ dc, dr, ch: lexCh, fg, bg: '#050605', density: hit.d });
+          }
+        } else if (overlayStyle === 'VELLUM RELIEF') {
+          // Reference A: Solid vellum/stone backing + crisp dark obsidian etched lexicon glyphs
+          const lexCh = hit.sigil ? hit.ch : QM_LEX_STREAM[((dr + halfH) * 23 + (dc + halfW)) % QM_LEX_STREAM.length];
+          const bg = hit.d > 0.72 ? '#e6e3da' : '#c7d1cc';
+          const fg = hit.sigil ? '#883e34' : (hit.d > 0.78 ? '#050605' : '#1c3625');
+          out.push({ dc, dr, ch: lexCh, fg, bg, density: hit.d });
+        } else if (overlayStyle === 'STAINED GLASS') {
+          const z = hit.zone % 4;
+          out.push({
+            dc, dr,
+            ch: hit.sigil ? '◈' : ((Math.abs(dc) % 5 === 0 || Math.abs(dr) % 4 === 0) ? '╬' : hit.ch),
+            fg: hit.sigil ? '#e6e3da' : stainFgs[z],
+            bg: stainBgs[z],
+            density: hit.d
+          });
+        } else {
+          out.push({ dc, dr, ch: hit.ch, fg: hit.fg, bg: hit.bg, density: hit.d });
+        }
+      }
+    }
+    return out;
+  }
+
+  /* =========================================================================
+     07. DISRUPTION INJECTORS (FAULT, WAKE, SMASH, SHOCK, PULSE/FREEZE)
+     ========================================================================= */
+  function propagateBleed(disruptedPlaneIdx, seed) {
+    const aboveIdx = disruptedPlaneIdx + 1;
+    if (aboveIdx > 3) return;
+    const pl = state.planes[aboveIdx];
+    if (!pl || pl.patch !== 'BLEED' || pl.locked) return;
+    const cols = state.cols, rows = state.rows;
+    const src = pl.cells.map(cloneCell);
+    const force = state.knobs.force;
+    const shift = Math.max(1, Math.round(force * 3));
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        const cell = src[idx];
+        if (isCellEmpty(cell)) continue;
+        const h = hash2(c, r, seed + aboveIdx * 13);
+        if (h < 0.25 + state.knobs.erosion * 0.35) {
+          const nc = clamp(c + (h < 0.18 ? -shift : shift), 0, cols - 1);
+          const target = pl.cells[r * cols + nc];
+          target.ch = cell.ch;
+          target.fg = h < 0.12 ? '#883e34' : (h < 0.22 ? '#4e8f60' : cell.fg);
+          target.bg = cell.bg;
+          target.density = cell.density;
+        }
+      }
+    }
+  }
+
+  function spawnParticle(planeIdx, c, r, vx, vy, ch, fg, bg) {
+    if (state.particles.length > 900) state.particles.shift();
+    state.particles.push({
+      planeIdx,
+      x: c, y: r,
+      vx, vy,
+      ch: ch || '▪',
+      fg: fg || '#e6e3da',
+      bg: bg || null,
+      life: 1.0 + Math.random() * 2.2
+    });
+  }
+
+  function triggerFault(c0, r0, c1, r1) {
+    pushUndo();
+    const cols = state.cols, rows = state.rows;
+    let dx = c1 - c0, dy = r1 - r0;
+    const len = Math.hypot(dx, dy);
+    if (len < 2) { dx = 1; dy = -0.35; }
+    else { dx /= len; dy /= len; }
+    const nx = -dy, ny = dx;
+
+    const shiftMag = Math.max(2, Math.round((2 + state.knobs.force * 12) * (0.7 + state.resIdx * 0.35)));
+    const gapW = 0.7 + state.knobs.erosion * 1.8;
+    const sx = Math.round(dx * shiftMag);
+    const sy = Math.round(dy * shiftMag);
+    const seed = Math.random() * 1000;
+    const shardChars = ['◈', '╱', '╲', '▓', '▪', '┼'];
+
+    for (let p = 0; p < 4; p++) {
+      const pl = state.planes[p];
+      if (pl.locked) continue;
+      const copy = pl.cells.map(cloneCell);
+      for (let i = 0; i < pl.cells.length; i++) pl.cells[i] = emptyCell();
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const signedD = (c - c0) * nx + (r - r0) * ny;
+          const cell = copy[r * cols + c];
+          if (Math.abs(signedD) < gapW) {
+            // Obsidian fissure + edge shards
+            if (!isCellEmpty(cell) && hash2(c, r, seed) < 0.28 + state.knobs.erosion * 0.35) {
+              const sc = clamp(c + Math.round((hash2(c, r, seed + 2) - 0.5) * 4), 0, cols - 1);
+              const sr = clamp(r + Math.round((hash2(c, r, seed + 5) - 0.5) * 4), 0, rows - 1);
+              setCell(p, sc, sr, shardChars[(c + r) % shardChars.length], '#e6e3da', null, 0.9);
+              if (state.pulseActive) {
+                spawnParticle(p, sc, sr, dx * (3 + Math.random() * 6), dy * (3 + Math.random() * 6), shardChars[(c + r) % shardChars.length], '#e6e3da', null);
+              }
+            }
+            continue;
+          }
+          if (isCellEmpty(cell)) continue;
+          const tc = signedD > 0 ? c + sx : c;
+          const tr = signedD > 0 ? r + sy : r;
+          if (tc >= 0 && tc < cols && tr >= 0 && tr < rows) {
+            pl.cells[tr * cols + tc] = cloneCell(cell);
+          }
+        }
+      }
+      propagateBleed(p, seed);
+    }
+    state.dirty = true;
+    showToast('FAULT // CLEAVED');
+  }
+
+  function triggerWake(dir) {
+    // Reference B: Horizontal scanline tearing, square shard scatter & fragmented lexicon echoes
+    pushUndo();
+    const cols = state.cols, rows = state.rows;
+    const force = state.knobs.force;
+    const ero = state.knobs.erosion;
+    const maxTrail = Math.max(4, Math.round((6 + force * 34) * (0.7 + state.resIdx * 0.35)));
+    const seed = Math.random() * 1000;
+    const streakGlyphs = ['═', '▓', '▀', '▄', '─', '▪', '▒', '░'];
+
+    for (let p = 0; p < 4; p++) {
+      const pl = state.planes[p];
+      if (pl.locked) continue;
+      const src = pl.cells.map(cloneCell);
+
+      for (let r = 0; r < rows; r++) {
+        const rowRoll = hash2(r * 1.13, p * 7.1, seed);
+        if (rowRoll > 0.35 + force * 0.62) continue;
+
+        const rowStreakLen = Math.round(maxTrail * (0.25 + hash2(r, 3.7, seed) * 0.85));
+        const isBlockRow = hash2(r * 2.1, p, seed + 4) < (0.25 + ero * 0.35);
+        const isEchoRow = hash2(r * 3.3, p, seed + 9) < 0.22;
+        const lexWord = QM_LEXICON[Math.floor(hash2(r, p, seed + 12) * QM_LEXICON.length)];
+
+        // Scan along wind direction to find structure edges
+        const cStart = dir > 0 ? cols - 1 : 0;
+        const cEnd = dir > 0 ? -1 : cols;
+        const cStep = dir > 0 ? -1 : 1;
+
+        for (let c = cStart; c !== cEnd; c += cStep) {
+          const cell = src[r * cols + c];
+          if (isCellEmpty(cell)) continue;
+
+          // Check if leading edge facing the wake direction
+          const aheadC = c + dir;
+          const isEdge = aheadC < 0 || aheadC >= cols || isCellEmpty(src[r * cols + aheadC]);
+          if (!isEdge && hash2(c, r, seed) > ero * 0.25) continue;
+
+          // Carve slightly into source edge
+          if (hash2(c, r, seed + 17) < ero * 0.55) {
+            clearCell(p, c, r);
+          }
+
+          // Emit horizontal scanline streak + detached square shards
+          const baseInk = cell.fg || cell.bg || '#e6e3da';
+          for (let step = 1; step <= rowStreakLen; step++) {
+            const tc = c + dir * step;
+            if (tc < 0 || tc >= cols) break;
+            const prog = step / rowStreakLen;
+            const h = hash2(tc * 0.8, r * 1.7, seed + step);
+            if (h < prog * 0.72) continue;
+
+            if (isEchoRow && step < lexWord.length + 3 && prog > 0.2) {
+              const ch = lexWord[(step - 1) % lexWord.length];
+              setCell(p, tc, r, ch, prog > 0.65 ? '#5d786a' : '#c7d1cc', null, 1 - prog * 0.6);
+            } else if (isBlockRow && h > 0.78 && prog > 0.32) {
+              // Detached square pixel shard (Ref B)
+              setCell(p, tc, r, ' ', baseInk, prog > 0.68 ? '#c7d1cc' : baseInk, 1 - prog * 0.4);
+              if (state.pulseActive && h > 0.86) {
+                spawnParticle(p, tc, r, dir * (5 + Math.random() * 14), (Math.random() - 0.5) * 2.5, '█', baseInk, null);
+              }
+            } else {
+              const gIdx = clamp(Math.floor(prog * (streakGlyphs.length - 1)), 0, streakGlyphs.length - 1);
+              const fg = prog < 0.25 ? '#e6e3da' : (prog < 0.6 ? baseInk : '#5d786a');
+              const bg = (prog < 0.35 && h > 0.62) ? '#050605' : null;
+              setCell(p, tc, r, streakGlyphs[gIdx], fg, bg, 1 - prog * 0.7);
+            }
+          }
+          break; // One clean tear per edge per scanline to preserve crisp Ref B relief
+        }
+      }
+      propagateBleed(p, seed);
+    }
+    state.dirty = true;
+    showToast(dir < 0 ? 'WAKE ◄ // DISINTEGRATED' : 'WAKE ► // DISINTEGRATED');
+  }
+
+  function triggerSmash() {
+    pushUndo();
+    const cols = state.cols, rows = state.rows;
+    const force = state.knobs.force;
+    const ero = state.knobs.erosion;
+    const seed = Math.random() * 1000;
+    const fragCount = 4 + Math.round(force * 10);
+    const lowColors = ['#5d786a', '#6e8277', '#4e8f60', '#a67a3c', '#883e34', '#487e9e'];
+
+    for (let p = 0; p < 4; p++) {
+      const pl = state.planes[p];
+      if (pl.locked) continue;
+
+      // Subtle micro-displacement on impact
+      const copy = pl.cells.map(cloneCell);
+      for (let r = 0; r < rows; r++) {
+        const bandShift = hash2(Math.floor(r / 4), p, seed) < (0.22 + force * 0.32)
+          ? Math.round((hash2(r, p, seed + 3) - 0.5) * (2 + force * 6))
+          : 0;
+        if (bandShift === 0) continue;
+        for (let c = 0; c < cols; c++) {
+          const sc = c - bandShift;
+          pl.cells[r * cols + c] = (sc >= 0 && sc < cols) ? cloneCell(copy[r * cols + sc]) : emptyCell();
+        }
+      }
+
+      // Blast fractured lexicon fragments onto unlocked planes (mostly Plane 0, 1, 2)
+      const planeFrags = p === 3 ? Math.max(1, Math.floor(fragCount * 0.3)) : Math.ceil(fragCount * 0.55);
+      for (let k = 0; k < planeFrags; k++) {
+        const phrase = QM_LEXICON[Math.floor(hash2(k * 3.1, p, seed) * QM_LEXICON.length)];
+        const mode = Math.floor(hash2(k * 7.7, p + 1, seed) * 3); // 0=horiz split, 1=vert drop, 2=diag shear
+        const sc = Math.floor(hash2(k, p * 5, seed + 2) * (cols - 8)) + 2;
+        const sr = Math.floor(hash2(k * 2, p * 9, seed + 5) * (rows - 6)) + 2;
+        const colHex = lowColors[Math.floor(hash2(k, p, seed + 11) * lowColors.length)];
+        const splitAt = Math.floor(phrase.length * 0.5);
+
+        for (let i = 0; i < phrase.length; i++) {
+          const ch = phrase[i];
+          if (ch === ' ') continue;
+          if (hash2(i, k, seed + 19) < ero * 0.25) continue;
+          let tc = sc, tr = sr;
+          if (mode === 0) {
+            tc = sc + i + (i >= splitAt ? 2 : 0);
+            tr = sr + (i >= splitAt ? 1 : 0);
+          } else if (mode === 1) {
+            tc = sc + (i >= splitAt ? 1 : 0);
+            tr = sr + i;
+          } else {
+            tc = sc + i;
+            tr = sr + Math.floor(i * 0.5);
+          }
+          if (tc >= 0 && tc < cols && tr >= 0 && tr < rows) {
+            const bg = (i === splitAt && hash2(k, i, seed) > 0.5) ? '#050605' : null;
+            setCell(p, tc, tr, ch, i === 0 ? '#c7d1cc' : colHex, bg, 0.55);
+            if (state.pulseActive && hash2(i, k, seed + 23) > 0.72) {
+              spawnParticle(p, tc, tr, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 6, ch, colHex, null);
+            }
+          }
+        }
+      }
+      propagateBleed(p, seed);
+    }
+    state.dirty = true;
+    showToast('SMASH // LEXICON FRACTURED');
+  }
+
+  function triggerShock(cx, cy) {
+    pushUndo();
+    const cols = state.cols, rows = state.rows;
+    const force = state.knobs.force;
+    const ero = state.knobs.erosion;
+    const maxR = Math.max(8, Math.round(Math.min(cols, rows) * (0.18 + force * 0.42)));
+    const pushMag = 1.5 + force * 9;
+    const seed = Math.random() * 1000;
+    const shockGlyphs = ['◈', '┼', '░', '▒', '·', '▪'];
+
+    for (let p = 0; p < 4; p++) {
+      const pl = state.planes[p];
+      if (pl.locked) continue;
+      const copy = pl.cells.map(cloneCell);
+
+      for (let r = Math.max(0, cy - maxR); r <= Math.min(rows - 1, cy + maxR); r++) {
+        for (let c = Math.max(0, cx - maxR); c <= Math.min(cols - 1, cx + maxR); c++) {
+          const dx = c - cx, dy = (r - cy) * 1.35;
+          const dist = Math.hypot(dx, dy);
+          if (dist > maxR || dist < 0.5) continue;
+          const cell = copy[r * cols + c];
+          if (isCellEmpty(cell)) continue;
+
+          const fall = 1 - dist / maxR;
+          const ripple = Math.sin(dist * 0.55) * 0.5 + 0.5;
+          const disp = Math.round(fall * pushMag * (0.4 + ripple * 0.8));
+          const ux = dx / dist, uy = dy / dist;
+          const tc = clamp(Math.round(c + ux * disp), 0, cols - 1);
+          const tr = clamp(Math.round(r + uy * disp * 0.75), 0, rows - 1);
+
+          clearCell(p, c, r);
+          const mutate = Math.abs(dist - maxR * 0.78) < 2.2;
+          const nextCh = mutate ? shockGlyphs[(c + r) % shockGlyphs.length] : cell.ch;
+          const nextFg = mutate ? '#e6e3da' : cell.fg;
+          if (hash2(c, r, seed) > ero * fall * 0.45) {
+            setCell(p, tc, tr, nextCh, nextFg, cell.bg, cell.density);
+          }
+          if (hash2(c, r, seed + 8) < 0.08 + force * 0.14) {
+            spawnParticle(p, tc, tr, ux * (4 + force * 12), uy * (4 + force * 10), nextCh, nextFg || '#c7d1cc', null);
+          }
+        }
+      }
+      propagateBleed(p, seed);
+    }
+    state.dirty = true;
+    showToast('SHOCK // RADIAL DETONATION');
+  }
+
+  function updateParticles(dtSec) {
+    if (state.particles.length === 0) return;
+    const dec = 0.25 + state.knobs.decay * 1.4;
+    const ero = state.knobs.erosion;
+    const drag = Math.pow(clamp(0.88 - state.knobs.decay * 0.35, 0.25, 0.96), dtSec * 8);
+    let moved = false;
+
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      if (!state.pulseActive && !pt.gravel) continue;
+      moved = true;
+      pt.life -= dtSec * (pt.gravel ? 0.55 : dec);
+      if (pt.gravel) {
+        pt.vx *= Math.pow(0.92, dtSec * 8);
+        pt.vy += 38 * dtSec;
+      } else {
+        pt.vx *= drag;
+        pt.vy = pt.vy * drag + ero * 1.8 * dtSec;
+      }
+      pt.x += pt.vx * dtSec;
+      pt.y += pt.vy * dtSec;
+
+      if (pt.life <= 0 || pt.x < 0 || pt.x >= state.cols || pt.y < 0 || pt.y >= state.rows) {
+        state.particles.splice(i, 1);
+      }
+    }
+    if (moved) state.dirty = true;
+  }
+
+  function freezeParticlesToGrid() {
+    if (state.particles.length === 0) {
+      state.pulseActive = false;
+      updatePulseUI();
+      showToast('FROZEN');
+      return;
+    }
+    pushUndo();
+    for (let i = 0; i < state.particles.length; i++) {
+      const pt = state.particles[i];
+      const pIdx = state.planes[pt.planeIdx].locked ? state.activePlane : pt.planeIdx;
+      if (state.planes[pIdx].locked) continue;
+      const c = Math.round(pt.x), r = Math.round(pt.y);
+      setCell(pIdx, c, r, pt.ch, pt.fg, pt.bg, clamp(pt.life, 0.25, 1));
+    }
+    state.particles.length = 0;
+    state.pulseActive = false;
+    updatePulseUI();
+    state.dirty = true;
+    showToast('FROZEN // BAKED TO PLANES');
+  }
+
+  /* =========================================================================
+     08. IMAGE IMPORT -> EDITABLE 4-PLANE SEPARATION
+     ========================================================================= */
+  const impCanvas = document.createElement('canvas');
+  const impCtx = impCanvas.getContext('2d', { willReadFrequently: true });
+
+  function computeImagePreview() {
+    if (!state.imp.active || !state.imp.img) return;
+    const cols = state.cols, rows = state.rows;
+    impCanvas.width = cols;
+    impCanvas.height = rows;
+    impCtx.clearRect(0, 0, cols, rows);
+
+    const img = state.imp.img;
+    const imgAsp = img.naturalWidth / Math.max(1, img.naturalHeight);
+    const gridAsp = (cols * state.cellW) / Math.max(1, rows * state.cellH);
+    let dw = cols, dh = rows;
+    if (imgAsp > gridAsp) dh = clamp(Math.round(cols * (state.cellW / state.cellH) / imgAsp), 1, rows);
+    else dw = clamp(Math.round(rows * (state.cellH / state.cellW) * imgAsp), 1, cols);
+    const dx = Math.floor((cols - dw) * 0.5);
+    const dy = Math.floor((rows - dh) * 0.5);
+    impCtx.drawImage(img, dx, dy, dw, dh);
+
+    const rgba = impCtx.getImageData(0, 0, cols, rows).data;
+    const lumaArr = new Float32Array(cols * rows);
+    const ctr = 0.5 + state.imp.contrast * 2.2;
+    const thr = state.imp.threshold;
+    const mode = IMPORT_MODES[state.imp.modeIdx];
+    const ramp = Array.from(GLYPH_LEXICONS[state.lexiconIdx].chars).slice(0, 8);
+    const previews = [makePlaneData(cols, rows), makePlaneData(cols, rows), makePlaneData(cols, rows), makePlaneData(cols, rows)];
+
+    for (let i = 0; i < cols * rows; i++) {
+      const p = i * 4;
+      if (rgba[p + 3] < 24) { lumaArr[i] = 0; continue; }
+      const rawL = (0.299 * rgba[p] + 0.587 * rgba[p + 1] + 0.114 * rgba[p + 2]) / 255;
+      lumaArr[i] = clamp((rawL - 0.5) * ctr + 0.5 + (0.5 - thr) * 0.55, 0, 1);
+    }
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        const p = idx * 4;
+        const rv = rgba[p], gv = rgba[p + 1], bv = rgba[p + 2], av = rgba[p + 3];
+        if (av < 24) continue;
+        const lum = lumaArr[idx];
+        if (lum < 0.08) continue;
+
+        // Sobel edge magnitude for crisp Plane 3 sigils
+        let edge = 0;
+        if (c > 0 && c < cols - 1 && r > 0 && r < rows - 1) {
+          const gx = -lumaArr[idx - 1] + lumaArr[idx + 1];
+          const gy = -lumaArr[idx - cols] + lumaArr[idx + cols];
+          edge = clamp(Math.hypot(gx, gy) * 2.1, 0, 1);
+        }
+
+        const gCh = ramp[clamp(Math.floor(lum * (ramp.length - 1)), 0, ramp.length - 1)];
+        const minHex = nearestMineral(rv, gv, bv);
+
+        if (mode === '4-PLANE LUMA') {
+          let targetP = 0;
+          let fg = '#5d786a', bg = state.imp.bgFill ? '#0c120e' : null, ch = gCh;
+          if (lum > 0.80 || edge > 0.48) {
+            targetP = 3; fg = '#e6e3da'; bg = state.imp.bgFill ? '#27342d' : null; ch = edge > 0.52 ? '◈' : '█';
+          } else if (lum > 0.54) {
+            targetP = 2; fg = '#c7d1cc'; bg = state.imp.bgFill ? '#1c3625' : null; ch = lum > 0.68 ? '▓' : gCh;
+          } else if (lum > 0.28) {
+            targetP = 1; fg = '#a67a3c'; bg = state.imp.bgFill ? '#1a140d' : null; ch = '▒';
+          } else {
+            targetP = 0; fg = '#4e8f60'; bg = state.imp.bgFill ? '#080c09' : null; ch = '░';
+          }
+          previews[targetP][idx] = { ch, fg, bg, density: lum };
+        } else if (mode === '4-PLANE CHROMA') {
+          const maxC = Math.max(rv, gv, bv), minC = Math.min(rv, gv, bv);
+          const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
+          let targetP = 0;
+          if (lum > 0.78 || (bv > rv + 18 && bv > gv)) targetP = 3;
+          else if (sat > 0.22 && rv >= gv && rv >= bv) targetP = 2;
+          else if (sat > 0.16 && gv >= rv) targetP = 1;
+          else targetP = 0;
+          const bg = state.imp.bgFill ? (lum < 0.45 ? '#050605' : '#141a17') : null;
+          previews[targetP][idx] = { ch: gCh, fg: minHex, bg, density: lum };
+        } else {
+          const ap = state.activePlane;
+          const bg = state.imp.bgFill ? '#050605' : null;
+          previews[ap][idx] = { ch: gCh, fg: minHex, bg, density: lum };
+        }
+      }
+    }
+
+    state.imp.previewPlanes = previews;
+    state.dirty = true;
+  }
+
+  function openImageImport(file) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        state.imp.active = true;
+        state.imp.img = img;
+        document.getElementById('img-import-bar').classList.add('open');
+        computeImagePreview();
+        showToast('IMG LOADED // DIAL SEPARATION & COMMIT');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function commitImageImport() {
+    if (!state.imp.active || !state.imp.previewPlanes) return;
+    pushUndo();
+    const mode = IMPORT_MODES[state.imp.modeIdx];
+    for (let p = 0; p < 4; p++) {
+      if (mode === 'ACTIVE PLANE' && p !== state.activePlane) continue;
+      if (state.planes[p].locked) continue;
+      const src = state.imp.previewPlanes[p];
+      if (mode !== 'ACTIVE PLANE') {
+        state.planes[p].cells = src.map(cloneCell);
+      } else {
+        for (let i = 0; i < src.length; i++) {
+          if (!isCellEmpty(src[i])) state.planes[p].cells[i] = cloneCell(src[i]);
+        }
+      }
+    }
+    cancelImageImport();
+    showToast('IMG COMMITTED TO PLANES');
+  }
+
+  function cancelImageImport() {
+    state.imp.active = false;
+    state.imp.img = null;
+    state.imp.previewPlanes = null;
+    document.getElementById('img-import-bar').classList.remove('open');
+    state.dirty = true;
+  }
+
+  /* =========================================================================
+     09. COMPOSITOR, CANVAS RENDERER & LIVE GHOST PREVIEW
+     ========================================================================= */
+  const stageCanvas = document.getElementById('stage-canvas');
+  const ctx = stageCanvas.getContext('2d', { alpha: false });
+  const stageWrap = document.getElementById('stage-wrap');
+  const stageReadout = document.getElementById('stage-readout');
+
+  function resizeCanvasBacking() {
+    // Crisp cell dimensions scaled cleanly for 1X-4X density
+    const baseCellW = state.resIdx === 0 ? 11 : (state.resIdx === 1 ? 8 : (state.resIdx === 2 ? 6 : 5));
+    const baseCellH = state.resIdx === 0 ? 16 : (state.resIdx === 1 ? 11 : (state.resIdx === 2 ? 8 : 7));
+    state.cellW = baseCellW;
+    state.cellH = baseCellH;
+    stageCanvas.width = state.cols * state.cellW;
+    stageCanvas.height = state.rows * state.cellH;
+    ctx.imageSmoothingEnabled = false;
+    applyStageTransform();
+  }
+
+  function applyStageTransform() {
+    stageCanvas.style.transform = `translate(${state.panX.toFixed(1)}px, ${state.panY.toFixed(1)}px) scale(${state.zoom.toFixed(3)})`;
+    document.getElementById('zoom-readout').textContent = `${Math.round(state.zoom * 100)}%`;
+  }
+
+  function fitStage() {
+    const rect = stageWrap.getBoundingClientRect();
+    const pad = 28;
+    const zx = (rect.width - pad) / Math.max(1, stageCanvas.width);
+    const zy = (rect.height - pad) / Math.max(1, stageCanvas.height);
+    state.zoom = clamp(Math.min(zx, zy), 0.35, 4.0);
+    state.panX = 0;
+    state.panY = 0;
+    applyStageTransform();
+  }
+
+  function getMorphPlaneCells(planeIdx) {
+    if (!state.abPreviewActive || !state.snapA || !state.snapB) {
+      return state.planes[planeIdx].cells;
+    }
+    const aCells = state.snapA.planes[planeIdx].cells;
+    const bCells = state.snapB.planes[planeIdx].cells;
+    const t = state.abMix;
+    const cols = state.cols, rows = state.rows;
+    const out = new Array(cols * rows);
+    for (let r = 0; r < rows; r++) {
+      const scanWave = Math.sin(r * 0.35 + t * 9) * 0.14;
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        const h = hash2(c * 0.65, r * 0.85, 77);
+        const pickB = (h + scanWave) < t;
+        out[idx] = pickB ? bCells[idx] : aCells[idx];
+      }
+    }
+    return out;
+  }
+
+  function buildCompositeBuffer(forAlphaExport = false) {
+    const cols = state.cols, rows = state.rows;
+    const total = cols * rows;
+    const compCh = new Array(total).fill('');
+    const compFg = new Array(total).fill(null);
+    const compBg = new Array(total).fill(null);
+
+    const useImp = state.imp.active && state.imp.previewPlanes;
+    const planeSources = [0, 1, 2, 3].map(p => useImp ? state.imp.previewPlanes[p] : getMorphPlaneCells(p));
+    const shadowShift = state.resIdx >= 2 ? 2 : 1;
+
+    for (let p = 0; p < 4; p++) {
+      const pl = state.planes[p];
+      if (!pl.visible) continue;
+      const cells = planeSources[p];
+      const belowCells = p > 0 ? planeSources[p - 1] : null;
+      const patch = pl.patch;
+
+      // CAST shadow pass first
+      if (patch === 'CAST') {
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const cell = cells[r * cols + c];
+            if (isCellEmpty(cell)) continue;
+            const sc = c + shadowShift, sr = r + shadowShift;
+            if (sc >= cols || sr >= rows) continue;
+            const sIdx = sr * cols + sc;
+            compBg[sIdx] = '#040504';
+            if (compCh[sIdx] !== '') compFg[sIdx] = '#27342d';
+            else { compCh[sIdx] = '░'; compFg[sIdx] = '#1c3625'; }
+          }
+        }
+      }
+
+      for (let i = 0; i < total; i++) {
+        const cell = cells[i];
+        if (isCellEmpty(cell)) continue;
+
+        if (patch === 'MASK') {
+          const hasUnder = belowCells ? !isCellEmpty(belowCells[i]) : (compCh[i] !== '' || compBg[i] !== null);
+          if (!hasUnder) continue;
+        }
+
+        if (patch === 'CARVE') {
+          compCh[i] = '';
+          compFg[i] = null;
+          compBg[i] = forAlphaExport ? null : '#050605';
+          continue;
+        }
+
+        if (cell.bg !== null) compBg[i] = cell.bg;
+        if (cell.ch !== '') {
+          compCh[i] = cell.ch;
+          compFg[i] = cell.fg || '#e6e3da';
+        }
+      }
+    }
+
+    return { compCh, compFg, compBg };
+  }
+
+  function renderGridToContext(targetCtx, cellW, cellH, transparentBg) {
+    const cols = state.cols, rows = state.rows;
+    const w = cols * cellW, h = rows * cellH;
+    if (transparentBg) {
+      targetCtx.clearRect(0, 0, w, h);
+    } else {
+      targetCtx.fillStyle = '#050605';
+      targetCtx.fillRect(0, 0, w, h);
+    }
+
+    const { compCh, compFg, compBg } = buildCompositeBuffer(transparentBg);
+    const fontPx = Math.max(6, Math.round(cellH * 0.90));
+    targetCtx.font = `bold ${fontPx}px 'Courier New', Menlo, Monaco, Consolas, monospace`;
+    targetCtx.textAlign = 'center';
+    targetCtx.textBaseline = 'middle';
+
+    // Pass 1: Solid cell backgrounds
+    let lastBg = '';
+    for (let r = 0; r < rows; r++) {
+      const py = r * cellH;
+      for (let c = 0; c < cols; c++) {
+        const bg = compBg[r * cols + c];
+        if (!bg) continue;
+        if (transparentBg && bg === '#050605') continue;
+        if (bg !== lastBg) { targetCtx.fillStyle = bg; lastBg = bg; }
+        targetCtx.fillRect(c * cellW, py, cellW, cellH);
+      }
+    }
+
+    // Pass 2: Foreground etched ASCII glyphs
+    let lastFg = '';
+    const halfW = cellW * 0.5;
+    const halfH = cellH * 0.54;
+    for (let r = 0; r < rows; r++) {
+      const py = r * cellH + halfH;
+      for (let c = 0; c < cols; c++) {
+        const ch = compCh[r * cols + c];
+        if (!ch || ch === ' ') continue;
+        const fg = compFg[r * cols + c] || '#e6e3da';
+        if (fg !== lastFg) { targetCtx.fillStyle = fg; lastFg = fg; }
+        targetCtx.fillText(ch, c * cellW + halfW, py);
+      }
+    }
+
+    // Pass 3: Mid-air kinetic particles
+    if (state.particles.length > 0) {
+      for (let i = 0; i < state.particles.length; i++) {
+        const pt = state.particles[i];
+        const px = Math.round(pt.x) * cellW;
+        const py = Math.round(pt.y) * cellH;
+        if (pt.bg && !(transparentBg && pt.bg === '#050605')) {
+          targetCtx.fillStyle = pt.bg;
+          targetCtx.fillRect(px, py, cellW, cellH);
+        }
+        targetCtx.fillStyle = pt.fg || '#e6e3da';
+        targetCtx.fillText(pt.ch, px + halfW, py + halfH);
+      }
+    }
+  }
+
+  function renderGhostOverlay() {
+    if (state.hoverCol < 0 || state.hoverRow < 0) return;
+    const cw = state.cellW, ch = state.cellH;
+    const hc = state.hoverCol, hr = state.hoverRow;
+
+    if (state.showGrid) {
+      ctx.strokeStyle = 'rgba(93, 120, 106, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let c = 0; c <= state.cols; c++) {
+        ctx.moveTo(c * cw + 0.5, 0); ctx.lineTo(c * cw + 0.5, stageCanvas.height);
+      }
+      for (let r = 0; r <= state.rows; r++) {
+        ctx.moveTo(0, r * ch + 0.5); ctx.lineTo(stageCanvas.width, r * ch + 0.5);
+      }
+      ctx.stroke();
+    }
+
+    ctx.save();
+    if (state.tool === 'stamp' || state.tool === 'type') {
+      const cells = state.tool === 'stamp'
+        ? buildStampCells(STAMPS[state.stampIdx].id, OVERLAY_STYLES[state.overlayIdx], state.knobs.stampScale, state.knobs.stampAngle, state.stampFlipX)
+        : buildTypeCells();
+      const fontPx = Math.max(6, Math.round(ch * 0.90));
+      ctx.font = `bold ${fontPx}px 'Courier New', Menlo, Monaco, Consolas, monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.globalAlpha = 0.62;
+      for (let i = 0; i < cells.length; i++) {
+        const it = cells[i];
+        const tc = hc + it.dc, tr = hr + it.dr;
+        if (tc < 0 || tc >= state.cols || tr < 0 || tr >= state.rows) continue;
+        if (it.carve) {
+          ctx.fillStyle = '#c45858';
+          ctx.fillRect(tc * cw, tr * ch, cw, ch);
+        } else {
+          if (it.bg) {
+            ctx.fillStyle = it.bg;
+            ctx.fillRect(tc * cw, tr * ch, cw, ch);
+          }
+          if (it.ch && it.ch !== ' ') {
+            ctx.fillStyle = it.fg || '#e6e3da';
+            ctx.fillText(it.ch, tc * cw + cw * 0.5, tr * ch + ch * 0.54);
+          }
+        }
+      }
+    } else if ((state.tool === 'line' || state.tool === 'rect' || state.tool === 'fault') && state.isDrawing) {
+      ctx.strokeStyle = state.tool === 'fault' ? '#c45858' : '#e6e3da';
+      ctx.lineWidth = 1.5;
+      if (state.tool === 'rect') {
+        const x0 = Math.min(state.dragStartCol, hc) * cw;
+        const y0 = Math.min(state.dragStartRow, hr) * ch;
+        const rw = (Math.abs(hc - state.dragStartCol) + 1) * cw;
+        const rh = (Math.abs(hr - state.dragStartRow) + 1) * ch;
+        ctx.strokeRect(x0 + 0.5, y0 + 0.5, rw - 1, rh - 1);
+      } else {
+        ctx.beginPath();
+        ctx.moveTo((state.dragStartCol + 0.5) * cw, (state.dragStartRow + 0.5) * ch);
+        ctx.lineTo((hc + 0.5) * cw, (hr + 0.5) * ch);
+        ctx.stroke();
+      }
+    } else if (state.tool === 'shock') {
+      const rPx = Math.max(8, Math.round(Math.min(state.cols, state.rows) * (0.18 + state.knobs.force * 0.42))) * cw;
+      ctx.strokeStyle = '#c45858';
+      ctx.lineWidth = 1;
+      ctx.strokeRect((hc + 0.5) * cw - rPx * 0.5, (hr + 0.5) * ch - rPx * 0.35, rPx, rPx * 0.7);
+      ctx.strokeRect(hc * cw, hr * ch, cw, ch);
+    } else {
+      const rad = state.tool === 'tex'
+        ? Math.max(1, Math.round((1 + state.knobs.texBrush * 18) * (0.7 + state.resIdx * 0.35)))
+        : (state.tool === 'fill' || state.tool === 'pick' ? 0 : brushRadius());
+      ctx.strokeStyle = state.tool === 'erase' ? '#c45858' : '#e6e3da';
+      ctx.lineWidth = 1;
+      for (const [sc, sr] of symCoords(hc, hr)) {
+        const x = (sc - rad) * cw + 0.5;
+        const y = (sr - rad) * ch + 0.5;
+        ctx.strokeRect(x, y, (rad * 2 + 1) * cw - 1, (rad * 2 + 1) * ch - 1);
+      }
+    }
+    ctx.restore();
+  }
+
+  function renderStage() {
+    renderGridToContext(ctx, state.cellW, state.cellH, false);
+    if (state.showGrid && state.hoverCol < 0) {
+      ctx.strokeStyle = 'rgba(93, 120, 106, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let c = 0; c <= state.cols; c++) {
+        ctx.moveTo(c * state.cellW + 0.5, 0); ctx.lineTo(c * state.cellW + 0.5, stageCanvas.height);
+      }
+      for (let r = 0; r <= state.rows; r++) {
+        ctx.moveTo(0, r * state.cellH + 0.5); ctx.lineTo(stageCanvas.width, r * state.cellH + 0.5);
+      }
+      ctx.stroke();
+    }
+    renderGhostOverlay();
+    state.dirty = false;
+  }
+
+  /* =========================================================================
+     10. A/B STATE SCRUBBER & ARCHIVAL EXPORTS (PNG OBS, PNG ALPHA, SVG, .QM)
+     ========================================================================= */
+  function updateABUI() {
+    const btnA = document.getElementById('btn-snap-a');
+    const btnB = document.getElementById('btn-snap-b');
+    const scrub = document.getElementById('ab-scrub');
+    const bake = document.getElementById('btn-ab-bake');
+    btnA.classList.toggle('active-green', !!state.snapA);
+    btnB.classList.toggle('active-amber', !!state.snapB);
+    const ready = !!(state.snapA && state.snapB);
+    scrub.classList.toggle('disabled', !ready);
+    bake.disabled = !state.abPreviewActive;
+    const cells = 8;
+    const filled = ready ? Math.round(state.abMix * cells) : 0;
+    scrub.textContent = `[${'■'.repeat(filled)}${'░'.repeat(cells - filled)}]`;
+  }
+
+  function exportPNG(transparent) {
+    // Razor-sharp 4x supersampled export
+    const scale = 4;
+    const expW = state.cellW * scale;
+    const expH = state.cellH * scale;
+    const out = document.createElement('canvas');
+    out.width = state.cols * expW;
+    out.height = state.rows * expH;
+    const octx = out.getContext('2d', { alpha: transparent });
+    octx.imageSmoothingEnabled = false;
+    renderGridToContext(octx, expW, expH, transparent);
+
+    out.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      a.href = url;
+      a.download = `STELE_PRESS_${transparent ? 'ALPHA' : 'OBS'}_${state.cols}x${state.rows}_${stamp}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast(transparent ? 'EXPORTED 4X PNG ALPHA' : 'EXPORTED 4X PNG OBS');
+    }, 'image/png');
+  }
+
+  function xmlEscape(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function exportCastSVG() {
+    const cw = 10, ch = 14;
+    const w = state.cols * cw, h = state.rows * ch;
+    const parts = [
+      `<?xml version="1.0" encoding="UTF-8"?>`,
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">`,
+      `<rect id="obsidian_bed" x="0" y="0" width="${w}" height="${h}" fill="#050605"/>`
+    ];
+
+    for (let p = 0; p < 4; p++) {
+      const pl = state.planes[p];
+      if (!pl.visible) continue;
+      parts.push(`<g id="plane_${p}" data-name="${pl.name}" data-patch="${pl.patch}">`);
+      const cells = getMorphPlaneCells(p);
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const cell = cells[r * state.cols + c];
+          if (isCellEmpty(cell)) continue;
+          const x = c * cw, y = r * ch;
+          if (pl.patch === 'CARVE') {
+            parts.push(`<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="#050605"/>`);
+            continue;
+          }
+          if (cell.bg) {
+            parts.push(`<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${cell.bg}"/>`);
+          }
+          if (cell.ch && cell.ch !== ' ') {
+            const fg = cell.fg || '#e6e3da';
+            parts.push(`<text x="${x + cw * 0.5}" y="${y + ch * 0.78}" fill="${fg}" font-family="Courier New, Menlo, monospace" font-size="12" font-weight="bold" text-anchor="middle">${xmlEscape(cell.ch)}</text>`);
+          }
+        }
+      }
+      parts.push(`</g>`);
+    }
+    parts.push(`</svg>`);
+
+    const blob = new Blob([parts.join('\n')], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    a.href = url;
+    a.download = `STELE_PRESS_${state.cols}x${state.rows}_${stamp}.svg`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showToast('CAST SVG // 4 PLANES GROUPED');
+  }
+
+  function saveQMProject() {
+    const payload = {
+      format: 'QM_STELE_PRESS_V1',
+      resIdx: state.resIdx,
+      aspectIdx: state.aspectIdx,
+      cols: state.cols,
+      rows: state.rows,
+      customFont: serializeCustomFont(),
+      planes: state.planes.map(pl => {
+        const sparse = [];
+        for (let i = 0; i < pl.cells.length; i++) {
+          const c = pl.cells[i];
+          if (!isCellEmpty(c)) sparse.push([i, c.ch, c.fg, c.bg, Number(c.density.toFixed(2))]);
+        }
+        return { id: pl.id, name: pl.name, visible: pl.visible, locked: pl.locked, patch: pl.patch, sparse };
+      })
+    };
+    const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    a.href = url;
+    a.download = `STELE_PLATE_${stamp}.qm`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showToast('SAVED .QM PLATE');
+  }
+
+  function loadQMProject(file) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (!data || !Array.isArray(data.planes) || !data.cols || !data.rows) {
+          showToast('INVALID .QM FILE');
+          return;
+        }
+        pushUndo();
+        state.resIdx = clamp(data.resIdx ?? 1, 0, RESOLUTIONS.length - 1);
+        state.aspectIdx = clamp(data.aspectIdx ?? 0, 0, ASPECTS.length - 1);
+        state.cols = data.cols;
+        state.rows = data.rows;
+        for (let p = 0; p < 4; p++) {
+          const src = data.planes[p];
+          const pl = state.planes[p];
+          pl.visible = src ? src.visible !== false : true;
+          pl.locked = src ? !!src.locked : false;
+          pl.patch = (src && PATCH_MODES.includes(src.patch)) ? src.patch : 'NORMAL';
+          pl.cells = makePlaneData(state.cols, state.rows);
+          if (src && Array.isArray(src.sparse)) {
+            for (const entry of src.sparse) {
+              const [idx, ch, fg, bg, dens] = entry;
+              if (idx >= 0 && idx < pl.cells.length) {
+                pl.cells[idx] = { ch: ch || '', fg: fg || null, bg: bg || null, density: dens || 0.8 };
+              }
+            }
+          }
+        }
+        if (data.customFont && data.customFont.glyphs) {
+          applySerializedFont(data.customFont);
+        }
+        syncResolutionUI();
+        renderPlaneStackUI();
+        resizeCanvasBacking();
+        fitStage();
+        state.dirty = true;
+        showToast(`LOADED .QM (${state.cols}×${state.rows})`);
+      } catch (_) {
+        showToast('FAILED TO PARSE .QM');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /* =========================================================================
+     11. CUSTOM PIXEL-GRID FONT FOUNDRY (12×16 SINGLE-TOOL MATRIX)
+     ========================================================================= */
+  const FOUNDRY_CHARS = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/.:');
+  const fSeedCanvas = document.createElement('canvas');
+  const fSeedCtx = fSeedCanvas.getContext('2d', { willReadFrequently: true });
+
+  function getFoundryGlyph(ch) {
+    const key = (ch || 'A').toUpperCase();
+    if (!state.foundry.glyphs[key]) {
+      state.foundry.glyphs[key] = new Uint8Array(state.foundry.w * state.foundry.h);
+    }
+    return state.foundry.glyphs[key];
+  }
+
+  function hasFoundryGlyph(ch) {
+    const bmp = state.foundry.glyphs[(ch || '').toUpperCase()];
+    if (!bmp) return false;
+    for (let i = 0; i < bmp.length; i++) {
+      if (bmp[i]) return true;
+    }
+    return false;
+  }
+
+  function countCustomGlyphs() {
+    let n = 0;
+    for (const ch of FOUNDRY_CHARS) {
+      if (hasFoundryGlyph(ch)) n++;
+    }
+    return n;
+  }
+
+  function seedGlyphFromSystem(ch) {
+    const gw = state.foundry.w;
+    const gh = state.foundry.h;
+    fSeedCanvas.width = gw;
+    fSeedCanvas.height = gh;
+    fSeedCtx.clearRect(0, 0, gw, gh);
+    fSeedCtx.fillStyle = '#000';
+    fSeedCtx.fillRect(0, 0, gw, gh);
+    fSeedCtx.fillStyle = '#fff';
+    fSeedCtx.textAlign = 'center';
+    fSeedCtx.textBaseline = 'middle';
+    fSeedCtx.font = `bold 13px 'DejaVu Sans Mono', 'Courier New', Menlo, monospace`;
+    fSeedCtx.fillText(ch, gw * 0.5, gh * 0.53);
+    const data = fSeedCtx.getImageData(0, 0, gw, gh).data;
+    const bmp = getFoundryGlyph(ch);
+    for (let i = 0; i < gw * gh; i++) {
+      bmp[i] = data[i * 4] > 106 ? 1 : 0;
+    }
+  }
+
+  function serializeCustomFont() {
+    const gw = state.foundry.w;
+    const gh = state.foundry.h;
+    const glyphs = {};
+    for (const ch of FOUNDRY_CHARS) {
+      if (!hasFoundryGlyph(ch)) continue;
+      const bmp = state.foundry.glyphs[ch];
+      let bits = '';
+      for (let i = 0; i < bmp.length; i++) bits += bmp[i] ? '1' : '0';
+      glyphs[ch] = bits;
+    }
+    return { format: 'QM_FONT_V1', w: gw, h: gh, useCustom: state.foundry.useCustom, glyphs };
+  }
+
+  function applySerializedFont(data) {
+    if (!data || typeof data.glyphs !== 'object') return false;
+    const gw = state.foundry.w;
+    const gh = state.foundry.h;
+    const srcW = data.w || gw;
+    const srcH = data.h || gh;
+    state.foundry.glyphs = {};
+    let loaded = 0;
+    for (const [ch, bits] of Object.entries(data.glyphs)) {
+      if (typeof bits !== 'string' || !ch) continue;
+      const key = ch.toUpperCase().slice(0, 1);
+      const bmp = new Uint8Array(gw * gh);
+      for (let y = 0; y < gh; y++) {
+        const sy = Math.min(srcH - 1, Math.floor((y / gh) * srcH));
+        for (let x = 0; x < gw; x++) {
+          const sx = Math.min(srcW - 1, Math.floor((x / gw) * srcW));
+          if (bits[sy * srcW + sx] === '1') bmp[y * gw + x] = 1;
+        }
+      }
+      state.foundry.glyphs[key] = bmp;
+      loaded++;
+    }
+    if (loaded > 0) state.foundry.useCustom = true;
+    renderFoundryCharGrid();
+    renderFoundryEditor();
+    renderFoundryPreview();
+    syncFoundryUI();
+    state.dirty = true;
+    return loaded > 0;
+  }
+
+  function saveCustomFont() {
+    const payload = serializeCustomFont();
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    a.href = url;
+    a.download = `STELE_FONT_${stamp}.qmf`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showToast(`SAVED .QMF (${countCustomGlyphs()} GLYPHS)`);
+  }
+
+  function loadCustomFont(file) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (applySerializedFont(data)) {
+          showToast(`LOADED .QMF (${countCustomGlyphs()} GLYPHS)`);
+        } else {
+          showToast('EMPTY OR INVALID .QMF');
+        }
+      } catch (_) {
+        showToast('FAILED TO PARSE .QMF');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function syncFoundryUI() {
+    const srcBtn = document.getElementById('btn-type-source');
+    if (srcBtn) {
+      srcBtn.textContent = state.foundry.useCustom ? 'FONT: CUSTOM' : 'FONT: SYSTEM';
+      srcBtn.classList.toggle('active-amber', state.foundry.useCustom);
+    }
+    const togBtn = document.getElementById('btn-foundry-toggle');
+    if (togBtn) {
+      togBtn.classList.toggle('active-green', state.foundry.open);
+    }
+    const useBtn = document.getElementById('btn-f-use');
+    if (useBtn) {
+      useBtn.textContent = state.foundry.useCustom ? 'CUSTOM: ON' : 'USE CUSTOM';
+      useBtn.classList.toggle('active-green', state.foundry.useCustom);
+    }
+    const count = countCustomGlyphs();
+    const style = FONT_STYLES[state.fontIdx];
+    const band = TYPE_BANDS[state.typeBandIdx];
+    const chEl = document.getElementById('foundry-active-ch');
+    if (chEl) chEl.textContent = state.foundry.activeChar;
+    const cntEl = document.getElementById('foundry-count');
+    if (cntEl) cntEl.textContent = `${count} / ${FOUNDRY_CHARS.length} CARVED`;
+    const stEl = document.getElementById('foundry-status');
+    if (stEl) stEl.textContent = `GLYPH [ ${state.foundry.activeChar} ] · ${count} CUSTOM · ${style} · ${band}`;
+    const tagEl = document.getElementById('foundry-style-tag');
+    if (tagEl) tagEl.textContent = `${style} / ${band}`;
+    const noteEl = document.getElementById('foundry-cast-note');
+    if (noteEl) {
+      noteEl.textContent = (style === 'CONDUIT TITLE')
+        ? 'CONDUIT IS 1-ROW TEXT · CYCLE STYLE TO CAST PIXEL GLYPHS'
+        : `ENGINE CASTS PIXELS INTO ${style} · ${band} BAND`;
+    }
+  }
+
+  function renderFoundryCharGrid() {
+    const box = document.getElementById('foundry-char-grid');
+    if (!box) return;
+    box.innerHTML = '';
+    for (const ch of FOUNDRY_CHARS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fchar-btn'
+        + (hasFoundryGlyph(ch) ? ' has-glyph' : '')
+        + (state.foundry.activeChar === ch ? ' active' : '');
+      b.textContent = ch;
+      b.addEventListener('click', () => {
+        state.foundry.activeChar = ch;
+        renderFoundryCharGrid();
+        renderFoundryEditor();
+        renderFoundryPreview();
+        syncFoundryUI();
+      });
+      box.appendChild(b);
+    }
+  }
+
+  function renderFoundryEditor() {
+    const cv = document.getElementById('foundry-canvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const gw = state.foundry.w;
+    const gh = state.foundry.h;
+    const cw = cv.width / gw;
+    const ch = cv.height / gh;
+    const bmp = getFoundryGlyph(state.foundry.activeChar);
+
+    ctx.fillStyle = '#040504';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+
+    // Subtle metric bands (capline row 2, x-height row 6, baseline row 13)
+    ctx.fillStyle = 'rgba(78, 143, 96, 0.055)';
+    ctx.fillRect(0, 2 * ch, cv.width, 11 * ch);
+
+    // Draw pixel cells
+    for (let y = 0; y < gh; y++) {
+      for (let x = 0; x < gw; x++) {
+        if (bmp[y * gw + x]) {
+          ctx.fillStyle = '#e6e3da';
+          ctx.fillRect(Math.floor(x * cw) + 1, Math.floor(y * ch) + 1, Math.ceil(cw) - 2, Math.ceil(ch) - 2);
+          ctx.strokeStyle = '#a67a3c';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(Math.floor(x * cw) + 0.5, Math.floor(y * ch) + 0.5, Math.ceil(cw) - 1, Math.ceil(ch) - 1);
+        }
+      }
+    }
+
+    // Crisp etched grid lines
+    ctx.strokeStyle = 'rgba(93, 120, 106, 0.24)';
+    ctx.lineWidth = 1;
+    for (let x = 1; x < gw; x++) {
+      const px = Math.floor(x * cw) + 0.5;
+      ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, cv.height); ctx.stroke();
+    }
+    for (let y = 1; y < gh; y++) {
+      const py = Math.floor(y * ch) + 0.5;
+      ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(cv.width, py); ctx.stroke();
+    }
+
+    // Capline & baseline guides + vertical center axis
+    ctx.strokeStyle = 'rgba(166, 122, 60, 0.55)';
+    [2, 13].forEach(row => {
+      const py = Math.floor(row * ch) + 0.5;
+      ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(cv.width, py); ctx.stroke();
+    });
+    ctx.strokeStyle = 'rgba(72, 126, 158, 0.35)';
+    const cx = Math.floor((gw / 2) * cw) + 0.5;
+    ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, cv.height); ctx.stroke();
+
+    // Hover cursor reticle
+    if (state.foundry.hoverX >= 0 && state.foundry.hoverY >= 0) {
+      ctx.strokeStyle = '#cc9e58';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(
+        Math.floor(state.foundry.hoverX * cw) + 0.5,
+        Math.floor(state.foundry.hoverY * ch) + 0.5,
+        Math.ceil(cw) - 1,
+        Math.ceil(ch) - 1
+      );
+    }
+  }
+
+  function renderFoundryPreview() {
+    const cv = document.getElementById('foundry-preview');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#040504';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+
+    const activeStyle = FONT_STYLES[state.fontIdx];
+    const previewStyle = (activeStyle === 'CONDUIT TITLE') ? 'MONOLITH' : activeStyle;
+    const ch = state.foundry.activeChar;
+    const cells = buildTypeCells({
+      text: ch,
+      style: previewStyle,
+      bandKey: TYPE_BANDS[state.typeBandIdx],
+      fontPx: 15,
+      track: 1,
+      forceCustom: true
+    });
+
+    if (cells.length === 0) {
+      ctx.fillStyle = '#5d786a';
+      ctx.font = `10px 'Courier New', Menlo, monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('PAINT PIXELS TO CAST', cv.width * 0.5, cv.height * 0.5);
+      return;
+    }
+
+    let minC = Infinity, maxC = -Infinity, minR = Infinity, maxR = -Infinity;
+    for (const it of cells) {
+      if (it.dc < minC) minC = it.dc;
+      if (it.dc > maxC) maxC = it.dc;
+      if (it.dr < minR) minR = it.dr;
+      if (it.dr > maxR) maxR = it.dr;
+    }
+    const spanC = Math.max(1, maxC - minC + 1);
+    const spanR = Math.max(1, maxR - minR + 1);
+    const pad = 10;
+    const cellH = clamp(Math.floor((cv.height - pad * 2) / spanR), 4, 9);
+    const cellW = Math.max(3, Math.floor(cellH * 0.66));
+    const totalW = spanC * cellW;
+    const totalH = spanR * cellH;
+    const ox = Math.floor((cv.width - totalW) * 0.5);
+    const oy = Math.floor((cv.height - totalH) * 0.5);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `bold ${Math.max(6, Math.round(cellH * 0.96))}px 'Courier New', Menlo, monospace`;
+
+    for (const it of cells) {
+      const px = ox + (it.dc - minC) * cellW;
+      const py = oy + (it.dr - minR) * cellH;
+      if (it.bg) {
+        ctx.fillStyle = it.bg;
+        ctx.fillRect(px, py, cellW + 0.5, cellH + 0.5);
+      }
+      if (it.ch && it.ch !== ' ') {
+        ctx.fillStyle = it.fg || '#e6e3da';
+        ctx.fillText(it.ch, px + cellW * 0.5, py + cellH * 0.56);
+      }
+    }
+  }
+
+  function nudgeFoundryGlyph(dx, dy) {
+    const gw = state.foundry.w;
+    const gh = state.foundry.h;
+    const bmp = getFoundryGlyph(state.foundry.activeChar);
+    const next = new Uint8Array(gw * gh);
+    for (let y = 0; y < gh; y++) {
+      const sy = y - dy;
+      if (sy < 0 || sy >= gh) continue;
+      for (let x = 0; x < gw; x++) {
+        const sx = x - dx;
+        if (sx < 0 || sx >= gw) continue;
+        next[y * gw + x] = bmp[sy * gw + sx];
+      }
+    }
+    state.foundry.glyphs[state.foundry.activeChar] = next;
+    renderFoundryEditor();
+    renderFoundryPreview();
+    state.dirty = true;
+  }
+
+  function flipFoundryGlyphX() {
+    const gw = state.foundry.w;
+    const gh = state.foundry.h;
+    const bmp = getFoundryGlyph(state.foundry.activeChar);
+    const next = new Uint8Array(gw * gh);
+    for (let y = 0; y < gh; y++) {
+      for (let x = 0; x < gw; x++) {
+        next[y * gw + (gw - 1 - x)] = bmp[y * gw + x];
+      }
+    }
+    state.foundry.glyphs[state.foundry.activeChar] = next;
+    renderFoundryEditor();
+    renderFoundryPreview();
+    state.dirty = true;
+  }
+
+  function invertFoundryGlyph() {
+    const bmp = getFoundryGlyph(state.foundry.activeChar);
+    for (let i = 0; i < bmp.length; i++) bmp[i] = bmp[i] ? 0 : 1;
+    state.foundry.useCustom = true;
+    renderFoundryCharGrid();
+    renderFoundryEditor();
+    renderFoundryPreview();
+    syncFoundryUI();
+    state.dirty = true;
+  }
+
+  function clearFoundryGlyph() {
+    const bmp = getFoundryGlyph(state.foundry.activeChar);
+    bmp.fill(0);
+    renderFoundryCharGrid();
+    renderFoundryEditor();
+    renderFoundryPreview();
+    syncFoundryUI();
+    state.dirty = true;
+  }
+
+  function toggleFoundryTray(forceOpen) {
+    const next = (typeof forceOpen === 'boolean') ? forceOpen : !state.foundry.open;
+    state.foundry.open = next;
+    const tray = document.getElementById('foundry-tray');
+    if (tray) tray.classList.toggle('open', next);
+    if (next) {
+      renderFoundryCharGrid();
+      renderFoundryEditor();
+      renderFoundryPreview();
+    }
+    syncFoundryUI();
+    requestAnimationFrame(() => fitStage());
+  }
+
+  function wireFoundryEvents() {
+    const cv = document.getElementById('foundry-canvas');
+    if (!cv) return;
+
+    const toCell = (e) => {
+      const rect = cv.getBoundingClientRect();
+      const x = clamp(Math.floor(((e.clientX - rect.left) / Math.max(1, rect.width)) * state.foundry.w), 0, state.foundry.w - 1);
+      const y = clamp(Math.floor(((e.clientY - rect.top) / Math.max(1, rect.height)) * state.foundry.h), 0, state.foundry.h - 1);
+      return { x, y };
+    };
+
+    const paintCell = (x, y, val) => {
+      const bmp = getFoundryGlyph(state.foundry.activeChar);
+      const idx = y * state.foundry.w + x;
+      if (bmp[idx] === val) return false;
+      bmp[idx] = val;
+      return true;
+    };
+
+    cv.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    cv.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const { x, y } = toCell(e);
+      const bmp = getFoundryGlyph(state.foundry.activeChar);
+      const cur = bmp[y * state.foundry.w + x];
+      state.foundry.paintVal = (e.button === 2) ? 0 : (cur ? 0 : 1);
+      state.foundry.drawing = true;
+      state.foundry.lastX = x;
+      state.foundry.lastY = y;
+      state.foundry.hoverX = x;
+      state.foundry.hoverY = y;
+      paintCell(x, y, state.foundry.paintVal);
+      if (state.foundry.paintVal === 1 && !state.foundry.useCustom) {
+        state.foundry.useCustom = true;
+      }
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      renderFoundryCharGrid();
+      renderFoundryEditor();
+      renderFoundryPreview();
+      syncFoundryUI();
+      state.dirty = true;
+    });
+
+    cv.addEventListener('pointermove', (e) => {
+      const { x, y } = toCell(e);
+      state.foundry.hoverX = x;
+      state.foundry.hoverY = y;
+      if (state.foundry.drawing) {
+        let changed = false;
+        drawLineCells(state.foundry.lastX, state.foundry.lastY, x, y, (lx, ly) => {
+          if (paintCell(lx, ly, state.foundry.paintVal)) changed = true;
+        });
+        state.foundry.lastX = x;
+        state.foundry.lastY = y;
+        if (changed) {
+          renderFoundryCharGrid();
+          renderFoundryPreview();
+          syncFoundryUI();
+          state.dirty = true;
+        }
+      }
+      renderFoundryEditor();
+    });
+
+    const endDraw = (e) => {
+      if (!state.foundry.drawing) return;
+      state.foundry.drawing = false;
+      try { cv.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+    cv.addEventListener('pointerup', endDraw);
+    cv.addEventListener('pointercancel', endDraw);
+    cv.addEventListener('pointerleave', () => {
+      state.foundry.hoverX = -1;
+      state.foundry.hoverY = -1;
+      renderFoundryEditor();
+    });
+
+    document.getElementById('btn-f-seed').addEventListener('click', () => {
+      seedGlyphFromSystem(state.foundry.activeChar);
+      state.foundry.useCustom = true;
+      renderFoundryCharGrid();
+      renderFoundryEditor();
+      renderFoundryPreview();
+      syncFoundryUI();
+      state.dirty = true;
+      showToast(`SEEDED [ ${state.foundry.activeChar} ]`);
+    });
+    document.getElementById('btn-f-seed-all').addEventListener('click', () => {
+      for (const ch of FOUNDRY_CHARS) seedGlyphFromSystem(ch);
+      state.foundry.useCustom = true;
+      renderFoundryCharGrid();
+      renderFoundryEditor();
+      renderFoundryPreview();
+      syncFoundryUI();
+      state.dirty = true;
+      showToast('SEEDED FULL A–Z MATRIX');
+    });
+    document.getElementById('btn-f-clr').addEventListener('click', clearFoundryGlyph);
+    document.getElementById('btn-f-inv').addEventListener('click', invertFoundryGlyph);
+    document.getElementById('btn-f-flip').addEventListener('click', flipFoundryGlyphX);
+    document.getElementById('btn-f-up').addEventListener('click', () => nudgeFoundryGlyph(0, -1));
+    document.getElementById('btn-f-dn').addEventListener('click', () => nudgeFoundryGlyph(0, 1));
+    document.getElementById('btn-f-lt').addEventListener('click', () => nudgeFoundryGlyph(-1, 0));
+    document.getElementById('btn-f-rt').addEventListener('click', () => nudgeFoundryGlyph(1, 0));
+    document.getElementById('btn-f-save').addEventListener('click', saveCustomFont);
+    document.getElementById('btn-f-load').addEventListener('click', () => document.getElementById('in-font').click());
+    document.getElementById('btn-f-close').addEventListener('click', () => toggleFoundryTray(false));
+    document.getElementById('btn-f-use').addEventListener('click', () => {
+      state.foundry.useCustom = !state.foundry.useCustom;
+      syncFoundryUI();
+      state.dirty = true;
+      showToast(state.foundry.useCustom ? 'CUSTOM FONT ACTIVE' : 'SYSTEM FONT ACTIVE');
+    });
+    document.getElementById('btn-f-stamp').addEventListener('click', () => {
+      pushUndo();
+      const cells = buildTypeCells();
+      if (stampCellsToPlane(state.activePlane, Math.floor(state.cols / 2), Math.floor(state.rows / 2), cells)) {
+        showToast('CUSTOM TYPE STAMPED');
+      }
+    });
+  }
+
+  /* =========================================================================
+     12. HARDWARE UI WIRING, KNOBS, CYCLE-BOXES & SHORTCUTS
+     ========================================================================= */
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1500);
+  }
+
+  function updateUndoUI() {
+    document.getElementById('btn-undo').disabled = state.undoStack.length === 0;
+    document.getElementById('btn-redo').disabled = state.redoStack.length === 0;
+  }
+
+  function updatePulseUI() {
+    document.getElementById('btn-pulse').classList.toggle('active-amber', state.pulseActive);
+  }
+
+  function syncResolutionUI() {
+    document.querySelector('#cyc-res .cycler-val').textContent = RESOLUTIONS[state.resIdx].label;
+    document.querySelector('#cyc-aspect .cycler-val').textContent = ASPECTS[state.aspectIdx].label;
+    updateReadout();
+  }
+
+  function updateReadout() {
+    const pl = state.planes[state.activePlane];
+    const hc = state.hoverCol >= 0 ? state.hoverCol : 0;
+    const hr = state.hoverRow >= 0 ? state.hoverRow : 0;
+    stageReadout.textContent = `${state.cols}×${state.rows} · P${pl.id} ${pl.name} · ${hc},${hr}`;
+  }
+
+  function formatKnobReadout(key, val) {
+    if (key === 'brushSize') return String(1 + Math.round(val * 12));
+    if (key === 'texBrush') return String(1 + Math.round(val * 18));
+    if (key === 'texSeed') return String(Math.round(val * 100));
+    if (key === 'typeScale') return `${(0.7 + val * 2.1).toFixed(1)}X`;
+    if (key === 'typeTrack') return String(Math.round(val * 6));
+    if (key === 'stampScale') return `${(0.5 + val * 2.5).toFixed(2)}X`;
+    if (key === 'stampAngle') return `${Math.round(val * 360)}°`;
+    return val.toFixed(2);
+  }
+
+  function buildKnobSVG(wrap) {
+    const svg = wrap.querySelector('.knob-svg');
+    const ns = 'http://www.w3.org/2000/svg';
+    const g = document.createElementNS(ns, 'g');
+    g.setAttribute('class', 'knob-ticks');
+    [-135, -90, -45, 0, 45, 90, 135].forEach(deg => {
+      const ln = document.createElementNS(ns, 'line');
+      ln.setAttribute('x1', '22'); ln.setAttribute('y1', '1.5');
+      ln.setAttribute('x2', '22'); ln.setAttribute('y2', '4.8');
+      ln.setAttribute('transform', `rotate(${deg},22,22)`);
+      g.appendChild(ln);
+    });
+    const bezel = document.createElementNS(ns, 'circle');
+    bezel.setAttribute('class', 'knob-bezel');
+    bezel.setAttribute('cx', '22'); bezel.setAttribute('cy', '22'); bezel.setAttribute('r', '15.5');
+    const cap = document.createElementNS(ns, 'circle');
+    cap.setAttribute('class', 'knob-cap');
+    cap.setAttribute('cx', '22'); cap.setAttribute('cy', '22'); cap.setAttribute('r', '11.2');
+    const ptr = document.createElementNS(ns, 'line');
+    ptr.setAttribute('class', 'knob-ptr');
+    ptr.setAttribute('x1', '22'); ptr.setAttribute('y1', '22');
+    ptr.setAttribute('x2', '22'); ptr.setAttribute('y2', '7.2');
+
+    svg.appendChild(g); svg.appendChild(bezel); svg.appendChild(cap); svg.appendChild(ptr);
+
+    const key = wrap.dataset.knob;
+    const defVal = parseFloat(wrap.dataset.def);
+    const valEl = wrap.querySelector('.knob-val');
+
+    function setVal(v) {
+      v = clamp(v, 0, 1);
+      state.knobs[key] = v;
+      wrap.dataset.val = v.toFixed(4);
+      ptr.setAttribute('transform', `rotate(${(-135 + v * 270).toFixed(1)},22,22)`);
+      valEl.textContent = formatKnobReadout(key, v);
+      state.dirty = true;
+    }
+
+    setVal(parseFloat(wrap.dataset.val));
+
+    let dragging = false, startY = 0, startVal = 0;
+    svg.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      dragging = true;
+      startY = e.clientY;
+      startVal = state.knobs[key];
+      wrap.classList.add('dragging');
+      try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    svg.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const sens = e.shiftKey ? 0.0014 : 0.0055;
+      setVal(startVal + (startY - e.clientY) * sens);
+    });
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      wrap.classList.remove('dragging');
+      try { svg.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+    svg.addEventListener('pointerup', endDrag);
+    svg.addEventListener('pointercancel', endDrag);
+    svg.addEventListener('dblclick', () => setVal(defVal));
+  }
+
+  function wireCycler(elId, list, getIdx, onChange) {
+    const root = document.getElementById(elId);
+    const valEl = root.querySelector('.cycler-val');
+    function sync() {
+      const item = list[getIdx()];
+      valEl.textContent = typeof item === 'string' ? item : item.label || item.name;
+    }
+    root.querySelectorAll('.cycler-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dir = parseInt(btn.dataset.dir, 10);
+        const next = (getIdx() + dir + list.length) % list.length;
+        onChange(next);
+        sync();
+      });
+    });
+    valEl.addEventListener('click', () => {
+      const next = (getIdx() + 1) % list.length;
+      onChange(next);
+      sync();
+    });
+    sync();
+  }
+
+  function wireAsciiScrub(elId, cells, getVal, onChange, isEnabled = () => true) {
+    const el = document.getElementById(elId);
+    function render() {
+      const v = clamp(getVal(), 0, 1);
+      const n = Math.round(v * cells);
+      el.textContent = `[${'■'.repeat(n)}${'░'.repeat(cells - n)}]`;
+    }
+    let dragging = false;
+    function updateFromX(clientX) {
+      if (!isEnabled()) return;
+      const rect = el.getBoundingClientRect();
+      const ratio = clamp((clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+      onChange(ratio);
+      render();
+    }
+    el.addEventListener('pointerdown', (e) => {
+      if (!isEnabled()) return;
+      e.preventDefault();
+      dragging = true;
+      updateFromX(e.clientX);
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      updateFromX(e.clientX);
+    });
+    const end = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    render();
+  }
+
+  function renderGlyphGrid() {
+    const grid = document.getElementById('glyph-grid');
+    grid.innerHTML = '';
+    const chars = Array.from(GLYPH_LEXICONS[state.lexiconIdx].chars);
+    chars.forEach(ch => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'g-tile' + (state.selectedGlyph === ch ? ' active' : '');
+      btn.textContent = ch;
+      btn.addEventListener('click', () => {
+        state.selectedGlyph = ch;
+        renderGlyphGrid();
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderSwatches() {
+    const fgBox = document.getElementById('fg-swatches');
+    const bgBox = document.getElementById('bg-swatches');
+    fgBox.innerHTML = '';
+    bgBox.innerHTML = '';
+
+    PALETTE.forEach(sw => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swatch' + (state.fg === sw.hex ? ' active' : '');
+      b.style.background = sw.hex;
+      b.title = sw.name;
+      b.addEventListener('click', () => {
+        state.fg = sw.hex;
+        document.getElementById('fg-label').textContent = sw.name;
+        renderSwatches();
+        if (state.foundry.open) renderFoundryPreview();
+        state.dirty = true;
+      });
+      fgBox.appendChild(b);
+    });
+
+    // BG includes NONE first + 15 mineral colors
+    const noneBtn = document.createElement('button');
+    noneBtn.type = 'button';
+    noneBtn.className = 'swatch none-sw' + (state.bg === null ? ' active' : '');
+    noneBtn.title = 'NONE (TRANSPARENT)';
+    noneBtn.addEventListener('click', () => {
+      state.bg = null;
+      document.getElementById('bg-label').textContent = 'NONE';
+      renderSwatches();
+      if (state.foundry.open) renderFoundryPreview();
+      state.dirty = true;
+    });
+    bgBox.appendChild(noneBtn);
+
+    PALETTE.slice(0, 15).forEach(sw => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swatch' + (state.bg === sw.hex ? ' active' : '');
+      b.style.background = sw.hex;
+      b.title = sw.name;
+      b.addEventListener('click', () => {
+        state.bg = sw.hex;
+        document.getElementById('bg-label').textContent = sw.name;
+        renderSwatches();
+        if (state.foundry.open) renderFoundryPreview();
+        state.dirty = true;
+      });
+      bgBox.appendChild(b);
+    });
+  }
+
+  function renderPlaneStackUI() {
+    const box = document.getElementById('plane-stack');
+    box.innerHTML = '';
+    // Render top-to-bottom: Plane 3 -> 0
+    for (let p = 3; p >= 0; p--) {
+      const pl = state.planes[p];
+      const card = document.createElement('div');
+      card.className = 'plane-card' + (state.activePlane === p ? ' active' : '') + (!pl.visible ? ' muted' : '');
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('button') || e.target.closest('.cycler')) return;
+        state.activePlane = p;
+        renderPlaneStackUI();
+        updateReadout();
+      });
+
+      const top = document.createElement('div');
+      top.className = 'plane-top';
+
+      const idSpan = document.createElement('span');
+      idSpan.className = 'plane-id';
+      idSpan.innerHTML = `<span class="plane-pip" style="background:${pl.color}"></span><span>P${p} ${pl.name}</span>`;
+
+      const btns = document.createElement('div');
+      btns.className = 'plane-mini-btns';
+
+      const eyeBtn = document.createElement('button');
+      eyeBtn.type = 'button';
+      eyeBtn.className = 'mini-btn' + (pl.visible ? ' on-green' : '');
+      eyeBtn.textContent = 'EYE';
+      eyeBtn.addEventListener('click', () => {
+        pl.visible = !pl.visible;
+        renderPlaneStackUI();
+        state.dirty = true;
+      });
+
+      const lckBtn = document.createElement('button');
+      lckBtn.type = 'button';
+      lckBtn.className = 'mini-btn' + (pl.locked ? ' on-red' : '');
+      lckBtn.textContent = 'LCK';
+      lckBtn.addEventListener('click', () => {
+        pl.locked = !pl.locked;
+        renderPlaneStackUI();
+      });
+
+      const clrBtn = document.createElement('button');
+      clrBtn.type = 'button';
+      clrBtn.className = 'mini-btn';
+      clrBtn.textContent = 'CLR';
+      clrBtn.addEventListener('click', () => {
+        if (pl.locked) { showToast('PLANE LOCKED'); return; }
+        pushUndo();
+        pl.cells = makePlaneData(state.cols, state.rows);
+        state.dirty = true;
+        showToast(`CLEARED P${p}`);
+      });
+
+      btns.appendChild(eyeBtn); btns.appendChild(lckBtn); btns.appendChild(clrBtn);
+      top.appendChild(idSpan); top.appendChild(btns);
+
+      // Patch Mode cycle-box per plane
+      const patchRow = document.createElement('div');
+      patchRow.className = 'field-row';
+      patchRow.innerHTML = `<span class="field-lbl">PATCH</span>`;
+      const cyc = document.createElement('div');
+      cyc.className = 'cycler';
+      cyc.style.width = '144px';
+      const prevB = document.createElement('button'); prevB.type = 'button'; prevB.className = 'cycler-btn'; prevB.textContent = '<';
+      const valS = document.createElement('span'); valS.className = 'cycler-val'; valS.textContent = pl.patch;
+      const nextB = document.createElement('button'); nextB.type = 'button'; nextB.className = 'cycler-btn'; nextB.textContent = '>';
+      const stepPatch = (dir) => {
+        const idx = (PATCH_MODES.indexOf(pl.patch) + dir + PATCH_MODES.length) % PATCH_MODES.length;
+        pl.patch = PATCH_MODES[idx];
+        valS.textContent = pl.patch;
+        state.dirty = true;
+      };
+      prevB.addEventListener('click', () => stepPatch(-1));
+      nextB.addEventListener('click', () => stepPatch(1));
+      valS.addEventListener('click', () => stepPatch(1));
+      cyc.appendChild(prevB); cyc.appendChild(valS); cyc.appendChild(nextB);
+      patchRow.appendChild(cyc);
+
+      card.appendChild(top);
+      card.appendChild(patchRow);
+      box.appendChild(card);
+    }
+  }
+
+  function selectTool(tool) {
+    state.tool = tool;
+    document.querySelectorAll('#tool-grid .btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tool === tool);
+    });
+    document.getElementById('ctx-title').textContent = tool.toUpperCase();
+
+    document.querySelectorAll('.ctx-pane').forEach(p => p.classList.remove('open'));
+    if (tool === 'tex') {
+      document.getElementById('ctx-tex').classList.add('open');
+    } else if (tool === 'type') {
+      document.getElementById('ctx-type').classList.add('open');
+    } else if (tool === 'stamp') {
+      document.getElementById('ctx-stamp').classList.add('open');
+    } else if (tool === 'fault' || tool === 'shock') {
+      document.getElementById('ctx-strike').classList.add('open');
+      document.getElementById('strike-note').textContent = tool === 'fault'
+        ? 'DRAG CUT LINE ACROSS STAGE'
+        : 'CLICK STAGE TO DETONATE';
+    } else {
+      document.getElementById('ctx-draw').classList.add('open');
+      document.getElementById('sculpt-opts').style.display = tool === 'sculpt' ? 'flex' : 'none';
+      document.getElementById('erase-opts').style.display = tool === 'erase' ? 'flex' : 'none';
+      document.getElementById('geom-opts').style.display = tool === 'rect' ? 'flex' : 'none';
+      document.getElementById('glyph-picker-wrap').style.display = (tool === 'erase') ? 'none' : 'block';
+    }
+    state.dirty = true;
+  }
+
+  function clientToGrid(clientX, clientY) {
+    const rect = stageCanvas.getBoundingClientRect();
+    const u = (clientX - rect.left) / Math.max(1, rect.width);
+    const v = (clientY - rect.top) / Math.max(1, rect.height);
+    return {
+      c: clamp(Math.floor(u * state.cols), 0, state.cols - 1),
+      r: clamp(Math.floor(v * state.rows), 0, state.rows - 1)
+    };
+  }
+
+  function wireCanvasEvents() {
+    stageWrap.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      const nextZoom = clamp(state.zoom * factor, 0.5, 4.0);
+      const rect = stageWrap.getBoundingClientRect();
+      const mx = e.clientX - (rect.left + rect.width * 0.5);
+      const my = e.clientY - (rect.top + rect.height * 0.5);
+      const ratio = nextZoom / state.zoom;
+      state.panX = mx - (mx - state.panX) * ratio;
+      state.panY = my - (my - state.panY) * ratio;
+      state.zoom = nextZoom;
+      applyStageTransform();
+    }, { passive: false });
+
+    stageCanvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (state.spaceHeld || e.button === 1) {
+        state.isPanning = true;
+        state.panStartX = e.clientX - state.panX;
+        state.panStartY = e.clientY - state.panY;
+        stageCanvas.classList.add('panning-active');
+        try { stageCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+        return;
+      }
+
+      if (state.abPreviewActive) {
+        showToast('BAKE OR CLEAR A/B BEFORE EDITING');
+        return;
+      }
+
+      const { c, r } = clientToGrid(e.clientX, e.clientY);
+      state.hoverCol = c; state.hoverRow = r;
+      state.dragStartCol = c; state.dragStartRow = r;
+      state.lastCol = c; state.lastRow = r;
+
+      if (state.tool === 'pick') {
+        const cell = state.planes[state.activePlane].cells[r * state.cols + c];
+        if (!isCellEmpty(cell)) {
+          if (cell.ch) state.selectedGlyph = cell.ch;
+          if (cell.fg) { state.fg = cell.fg; document.getElementById('fg-label').textContent = cell.fg.toUpperCase(); }
+          state.bg = cell.bg;
+          document.getElementById('bg-label').textContent = cell.bg ? cell.bg.toUpperCase() : 'NONE';
+          renderSwatches();
+          renderGlyphGrid();
+          showToast(`PICKED ${cell.ch || 'BLK'}`);
+        }
+        return;
+      }
+
+      if (state.tool === 'fill') {
+        pushUndo();
+        applyFloodFill(c, r);
+        return;
+      }
+
+      if (state.tool === 'type') {
+        pushUndo();
+        const cells = buildTypeCells();
+        if (stampCellsToPlane(state.activePlane, c, r, cells)) showToast('STAMPED TYPE');
+        return;
+      }
+
+      if (state.tool === 'stamp') {
+        pushUndo();
+        const cells = buildStampCells(STAMPS[state.stampIdx].id, OVERLAY_STYLES[state.overlayIdx], state.knobs.stampScale, state.knobs.stampAngle, state.stampFlipX);
+        if (stampCellsToPlane(state.activePlane, c, r, cells)) showToast(`STAMPED ${STAMPS[state.stampIdx].label}`);
+        return;
+      }
+
+      if (state.tool === 'shock') {
+        triggerShock(c, r);
+        return;
+      }
+
+      state.isDrawing = true;
+      try { stageCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+      if (state.tool === 'sculpt' || state.tool === 'glyph' || state.tool === 'erase' || state.tool === 'tex') {
+        pushUndo();
+        applyBrushAt(c, r);
+      }
+      state.dirty = true;
+    });
+
+    stageCanvas.addEventListener('pointermove', (e) => {
+      if (state.isPanning) {
+        state.panX = e.clientX - state.panStartX;
+        state.panY = e.clientY - state.panStartY;
+        applyStageTransform();
+        return;
+      }
+
+      const { c, r } = clientToGrid(e.clientX, e.clientY);
+      state.hoverCol = c; state.hoverRow = r;
+      updateReadout();
+
+      if (state.isDrawing && (state.tool === 'sculpt' || state.tool === 'glyph' || state.tool === 'erase' || state.tool === 'tex')) {
+        drawLineCells(state.lastCol, state.lastRow, c, r, (lc, lr) => applyBrushAt(lc, lr));
+        state.lastCol = c; state.lastRow = r;
+      }
+      state.dirty = true;
+    });
+
+    const endPointer = (e) => {
+      if (state.isPanning) {
+        state.isPanning = false;
+        stageCanvas.classList.remove('panning-active');
+        try { stageCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        return;
+      }
+      if (!state.isDrawing) return;
+      const { c, r } = clientToGrid(e.clientX, e.clientY);
+      if (state.tool === 'line') {
+        pushUndo();
+        applyLine(state.dragStartCol, state.dragStartRow, c, r);
+      } else if (state.tool === 'rect') {
+        pushUndo();
+        applyRect(state.dragStartCol, state.dragStartRow, c, r);
+      } else if (state.tool === 'fault') {
+        triggerFault(state.dragStartCol, state.dragStartRow, c, r);
+      }
+      state.isDrawing = false;
+      state.dirty = true;
+      try { stageCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+
+    stageCanvas.addEventListener('pointerup', endPointer);
+    stageCanvas.addEventListener('pointercancel', endPointer);
+    stageCanvas.addEventListener('pointerleave', () => {
+      if (!state.isDrawing) {
+        state.hoverCol = -1; state.hoverRow = -1;
+        state.dirty = true;
+      }
+    });
+  }
+
+  function wireAllControls() {
+    document.querySelectorAll('.knob-wrap').forEach(buildKnobSVG);
+
+    // Top bar cyclers & actions
+    wireCycler('cyc-res', RESOLUTIONS, () => state.resIdx, (i) => resampleGrid(i, state.aspectIdx));
+    wireCycler('cyc-aspect', ASPECTS, () => state.aspectIdx, (i) => resampleGrid(state.resIdx, i));
+
+    document.getElementById('btn-grid').addEventListener('click', (e) => {
+      state.showGrid = !state.showGrid;
+      e.target.classList.toggle('active-green', state.showGrid);
+      state.dirty = true;
+    });
+    document.getElementById('btn-fit').addEventListener('click', fitStage);
+    document.getElementById('btn-undo').addEventListener('click', doUndo);
+    document.getElementById('btn-redo').addEventListener('click', doRedo);
+
+    // A/B state scrubber
+    document.getElementById('btn-snap-a').addEventListener('click', () => {
+      state.abPreviewActive = false;
+      state.snapA = snapshotState();
+      updateABUI();
+      showToast('CAPTURED STATE A');
+    });
+    document.getElementById('btn-snap-b').addEventListener('click', () => {
+      state.abPreviewActive = false;
+      state.snapB = snapshotState();
+      updateABUI();
+      showToast('CAPTURED STATE B');
+    });
+    wireAsciiScrub('ab-scrub', 8, () => state.abMix, (v) => {
+      state.abMix = v;
+      state.abPreviewActive = true;
+      updateABUI();
+      state.dirty = true;
+    }, () => !!(state.snapA && state.snapB));
+
+    document.getElementById('btn-ab-bake').addEventListener('click', () => {
+      if (!state.abPreviewActive) return;
+      pushUndo();
+      for (let p = 0; p < 4; p++) {
+        state.planes[p].cells = getMorphPlaneCells(p).map(cloneCell);
+      }
+      state.abPreviewActive = false;
+      updateABUI();
+      state.dirty = true;
+      showToast('A/B HYBRID BAKED');
+    });
+
+    // Exports & file I/O
+    document.getElementById('btn-load-img').addEventListener('click', () => document.getElementById('in-img').click());
+    document.getElementById('btn-exp-png').addEventListener('click', () => exportPNG(false));
+    document.getElementById('btn-exp-alpha').addEventListener('click', () => exportPNG(true));
+    document.getElementById('btn-exp-svg').addEventListener('click', exportCastSVG);
+    document.getElementById('btn-save-qm').addEventListener('click', saveQMProject);
+    document.getElementById('btn-load-qm').addEventListener('click', () => document.getElementById('in-qm').click());
+
+    document.getElementById('in-img').addEventListener('change', (e) => {
+      if (e.target.files[0]) openImageImport(e.target.files[0]);
+      e.target.value = '';
+    });
+    document.getElementById('in-qm').addEventListener('change', (e) => {
+      if (e.target.files[0]) loadQMProject(e.target.files[0]);
+      e.target.value = '';
+    });
+    document.getElementById('in-font').addEventListener('change', (e) => {
+      if (e.target.files[0]) loadCustomFont(e.target.files[0]);
+      e.target.value = '';
+    });
+
+    // Image Import Bar controls
+    wireCycler('cyc-imp-mode', IMPORT_MODES, () => state.imp.modeIdx, (i) => { state.imp.modeIdx = i; computeImagePreview(); });
+    wireAsciiScrub('imp-thr-scrub', 10, () => state.imp.threshold, (v) => { state.imp.threshold = v; computeImagePreview(); });
+    wireAsciiScrub('imp-ctr-scrub', 10, () => state.imp.contrast, (v) => { state.imp.contrast = v; computeImagePreview(); });
+    document.getElementById('btn-imp-bg').addEventListener('click', (e) => {
+      state.imp.bgFill = !state.imp.bgFill;
+      e.target.textContent = state.imp.bgFill ? 'BG: ON' : 'BG: OFF';
+      e.target.classList.toggle('active-green', state.imp.bgFill);
+      computeImagePreview();
+    });
+    document.getElementById('btn-imp-commit').addEventListener('click', commitImageImport);
+    document.getElementById('btn-imp-cancel').addEventListener('click', cancelImageImport);
+
+    // Left rail tools & context
+    document.querySelectorAll('#tool-grid .btn').forEach(btn => {
+      btn.addEventListener('click', () => selectTool(btn.dataset.tool));
+    });
+    wireCycler('cyc-sym', SYMMETRIES, () => state.symIdx, (i) => { state.symIdx = i; state.dirty = true; });
+    wireCycler('cyc-lexicon', GLYPH_LEXICONS, () => state.lexiconIdx, (i) => { state.lexiconIdx = i; renderGlyphGrid(); });
+    wireCycler('cyc-tex', TEXTURE_MODES, () => state.texIdx, (i) => { state.texIdx = i; });
+    wireCycler('cyc-font', FONT_STYLES, () => state.fontIdx, (i) => {
+      state.fontIdx = i;
+      syncFoundryUI();
+      if (state.foundry.open) renderFoundryPreview();
+      state.dirty = true;
+    });
+    wireCycler('cyc-type-band', TYPE_BANDS, () => state.typeBandIdx, (i) => {
+      state.typeBandIdx = i;
+      syncFoundryUI();
+      if (state.foundry.open) renderFoundryPreview();
+      state.dirty = true;
+    });
+    wireCycler('cyc-stamp', STAMPS, () => state.stampIdx, (i) => { state.stampIdx = i; state.dirty = true; });
+    wireCycler('cyc-overlay', OVERLAY_STYLES, () => state.overlayIdx, (i) => { state.overlayIdx = i; state.dirty = true; });
+
+    document.getElementById('btn-sculpt-bevel').addEventListener('click', (e) => {
+      state.sculptBevel = !state.sculptBevel;
+      e.target.textContent = state.sculptBevel ? 'BEVEL: ON' : 'BEVEL: OFF';
+      e.target.classList.toggle('active-green', state.sculptBevel);
+    });
+    document.getElementById('btn-sculpt-lex').addEventListener('click', (e) => {
+      state.sculptLex = !state.sculptLex;
+      e.target.textContent = state.sculptLex ? 'FILL: LEX' : 'FILL: RAMP';
+      e.target.classList.toggle('active-amber', state.sculptLex);
+    });
+    document.getElementById('btn-erase-mode').addEventListener('click', (e) => {
+      state.eraseChip = !state.eraseChip;
+      e.target.textContent = state.eraseChip ? 'MODE: CHIP' : 'MODE: HARD';
+      e.target.classList.toggle('active-amber', state.eraseChip);
+    });
+    document.getElementById('btn-geom-fill').addEventListener('click', (e) => {
+      state.geomSolid = !state.geomSolid;
+      e.target.textContent = state.geomSolid ? 'STYLE: SOLID' : 'STYLE: BOX';
+      e.target.classList.toggle('active', state.geomSolid);
+    });
+
+    document.getElementById('btn-tex-fill').addEventListener('click', fillPlaneWithTexture);
+    document.getElementById('type-text').addEventListener('input', (e) => { state.typeText = e.target.value; state.dirty = true; });
+    document.getElementById('btn-type-source').addEventListener('click', () => {
+      state.foundry.useCustom = !state.foundry.useCustom;
+      syncFoundryUI();
+      state.dirty = true;
+      showToast(state.foundry.useCustom ? 'FONT: CUSTOM MATRIX' : 'FONT: SYSTEM MONO');
+    });
+    document.getElementById('btn-foundry-toggle').addEventListener('click', () => toggleFoundryTray());
+    document.getElementById('btn-type-center').addEventListener('click', () => {
+      pushUndo();
+      const cells = buildTypeCells();
+      if (stampCellsToPlane(state.activePlane, Math.floor(state.cols / 2), Math.floor(state.rows / 2), cells)) {
+        showToast('TYPE STAMPED');
+      }
+    });
+    document.getElementById('btn-stamp-flip').addEventListener('click', (e) => {
+      state.stampFlipX = !state.stampFlipX;
+      e.target.classList.toggle('active', state.stampFlipX);
+      state.dirty = true;
+    });
+    document.getElementById('btn-stamp-center').addEventListener('click', () => {
+      pushUndo();
+      const cells = buildStampCells(STAMPS[state.stampIdx].id, OVERLAY_STYLES[state.overlayIdx], state.knobs.stampScale, state.knobs.stampAngle, state.stampFlipX);
+      if (stampCellsToPlane(state.activePlane, Math.floor(state.cols / 2), Math.floor(state.rows / 2), cells)) {
+        showToast(`STAMPED ${STAMPS[state.stampIdx].label}`);
+      }
+    });
+    document.getElementById('btn-strike-instant').addEventListener('click', () => {
+      if (state.tool === 'fault') {
+        const y1 = Math.floor(state.rows * (0.2 + Math.random() * 0.6));
+        const y2 = Math.floor(state.rows * (0.2 + Math.random() * 0.6));
+        triggerFault(0, y1, state.cols - 1, y2);
+      } else {
+        triggerShock(Math.floor(state.cols / 2), Math.floor(state.rows / 2));
+      }
+    });
+
+    // Ink controls
+    document.getElementById('btn-swap-ink').addEventListener('click', () => {
+      const prevFg = state.fg;
+      state.fg = state.bg || '#050605';
+      state.bg = prevFg;
+      document.getElementById('fg-label').textContent = state.fg.toUpperCase();
+      document.getElementById('bg-label').textContent = state.bg ? state.bg.toUpperCase() : 'NONE';
+      renderSwatches();
+      state.dirty = true;
+    });
+    document.getElementById('btn-clear-bg').addEventListener('click', () => {
+      state.bg = null;
+      document.getElementById('bg-label').textContent = 'NONE';
+      renderSwatches();
+      state.dirty = true;
+    });
+
+    // Plane utility buttons
+    document.getElementById('btn-dup-plane').addEventListener('click', () => {
+      const src = state.activePlane;
+      const dst = src < 3 ? src + 1 : src - 1;
+      if (state.planes[dst].locked) { showToast(`P${dst} LOCKED`); return; }
+      pushUndo();
+      state.planes[dst].cells = state.planes[src].cells.map(cloneCell);
+      state.dirty = true;
+      showToast(`DUPLICATED P${src} → P${dst}`);
+    });
+    document.getElementById('btn-merge-plane').addEventListener('click', () => {
+      if (state.activePlane === 0) { showToast('AT BOTTOM PLANE'); return; }
+      const src = state.activePlane, dst = src - 1;
+      if (state.planes[dst].locked || state.planes[src].locked) { showToast('PLANE LOCKED'); return; }
+      pushUndo();
+      for (let i = 0; i < state.planes[src].cells.length; i++) {
+        const c = state.planes[src].cells[i];
+        if (!isCellEmpty(c)) state.planes[dst].cells[i] = cloneCell(c);
+      }
+      state.planes[src].cells = makePlaneData(state.cols, state.rows);
+      state.activePlane = dst;
+      renderPlaneStackUI();
+      updateReadout();
+      state.dirty = true;
+      showToast(`MERGED P${src} → P${dst}`);
+    });
+    document.getElementById('btn-clear-all').addEventListener('click', () => {
+      pushUndo();
+      for (let p = 0; p < 4; p++) {
+        if (!state.planes[p].locked) state.planes[p].cells = makePlaneData(state.cols, state.rows);
+      }
+      state.particles.length = 0;
+      state.dirty = true;
+      showToast('CLEARED UNLOCKED PLANES');
+    });
+
+    // Right rail disruption triggers
+    document.getElementById('btn-dis-fault').addEventListener('click', () => {
+      const y1 = Math.floor(state.rows * (0.25 + Math.random() * 0.5));
+      const y2 = Math.floor(state.rows * (0.25 + Math.random() * 0.5));
+      triggerFault(0, y1, state.cols - 1, y2);
+    });
+    document.getElementById('btn-dis-smash').addEventListener('click', triggerSmash);
+    document.getElementById('btn-dis-wakel').addEventListener('click', () => triggerWake(-1));
+    document.getElementById('btn-dis-waker').addEventListener('click', () => triggerWake(1));
+    document.getElementById('btn-dis-shock').addEventListener('click', () => {
+      triggerShock(Math.floor(state.cols * 0.5), Math.floor(state.rows * 0.5));
+    });
+    document.getElementById('btn-pulse').addEventListener('click', () => {
+      state.pulseActive = !state.pulseActive;
+      updatePulseUI();
+      showToast(state.pulseActive ? 'PULSE // KINETIC ON' : 'PULSE // PAUSED');
+    });
+    document.getElementById('btn-freeze').addEventListener('click', freezeParticlesToGrid);
+
+    // Drag & Drop anywhere on window
+    let dragDepth = 0;
+    const dropEl = document.getElementById('drop-overlay');
+    window.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; dropEl.classList.add('active'); });
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      dragDepth--;
+      if (dragDepth <= 0) { dragDepth = 0; dropEl.classList.remove('active'); }
+    });
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dragDepth = 0;
+      dropEl.classList.remove('active');
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!f) return;
+      if (/\.qmf$/i.test(f.name)) loadCustomFont(f);
+      else if (/\.(qm|json)$/i.test(f.name)) loadQMProject(f);
+      else if (f.type.startsWith('image/') || /\.(png|jpe?g|webp)$/i.test(f.name)) openImageImport(f);
+    });
+
+    // Global keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      const tag = e.target ? e.target.tagName : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') {
+        if (e.key === 'Escape') e.target.blur();
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) doRedo();
+        else doUndo();
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        doRedo();
+        return;
+      }
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (state.pulseActive && !state.spaceHeld) {
+          freezeParticlesToGrid();
+        } else {
+          state.spaceHeld = true;
+          stageCanvas.classList.add('panning');
+        }
+        return;
+      }
+      const k = e.key.toLowerCase();
+      if (k === '1') { state.activePlane = 0; renderPlaneStackUI(); updateReadout(); }
+      else if (k === '2') { state.activePlane = 1; renderPlaneStackUI(); updateReadout(); }
+      else if (k === '3') { state.activePlane = 2; renderPlaneStackUI(); updateReadout(); }
+      else if (k === '4') { state.activePlane = 3; renderPlaneStackUI(); updateReadout(); }
+      else if (k === 'b') selectTool('sculpt');
+      else if (k === 'g') selectTool('glyph');
+      else if (k === 'e') selectTool('erase');
+      else if (k === 't') selectTool('type');
+      else if (k === 's') selectTool('stamp');
+      else if (k === 'x') selectTool('tex');
+      else if (k === 'f') selectTool('fault');
+      else if (k === '0') fitStage();
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') {
+        state.spaceHeld = false;
+        stageCanvas.classList.remove('panning');
+      }
+    });
+
+    window.addEventListener('resize', fitStage);
+  }
+
+  /* =========================================================================
+     13. INITIAL SEEDED PLATE (REF-A MINERAL LAYERING) & MAIN LOOP
+     ========================================================================= */
+  function seedInitialPlate() {
+    const cx = Math.floor(state.cols * 0.5);
+    const cy = Math.floor(state.rows * 0.52);
+
+    // Plane 0: Subtle Limestone substrate bed along lower horizon
+    for (let r = 0; r < state.rows; r++) {
+      for (let c = 0; c < state.cols; c++) {
+        if (hash2(c * 0.7, r * 0.9, 5) > 0.965) {
+          setCell(0, c, r, '·', '#27342d', null, 0.25);
+        }
+      }
+    }
+
+    // Plane 1: Stepped Citadel (Reference A mineral mass silhouette)
+    const citadelCells = buildStampCells('citadel', 'REPLACE', 0.44, 0, false);
+    stampCellsToPlane(1, cx, cy - 2, citadelCells);
+
+    // Plane 2: Overlapping Dark Monolith Cantor + Vellum Relief Eidolon (Ref A depth grammar)
+    const vellumFig = buildStampCells('siltwraith', 'VELLUM RELIEF', 0.30, 0, false);
+    stampCellsToPlane(2, cx + Math.round(state.cols * 0.08), cy + 5, vellumFig);
+
+    const darkCantor = buildStampCells('cantor', 'DARK MONOLITH', 0.36, 0, false);
+    stampCellsToPlane(2, cx - Math.round(state.cols * 0.07), cy + 4, darkCantor);
+
+    // Plane 3: Conduit Title & Slicing Sigil corner anchors
+    const savedStyle = state.fontIdx;
+    state.fontIdx = 5; // CONDUIT TITLE
+    const titleCells = buildTypeCells();
+    stampCellsToPlane(3, cx, 5, titleCells);
+    state.fontIdx = savedStyle;
+
+    setCell(3, 4, 4, '◈', '#5d786a', null, 1);
+    setCell(3, state.cols - 5, 4, '◈', '#5d786a', null, 1);
+    setCell(3, 4, state.rows - 5, '◈', '#5d786a', null, 1);
+    setCell(3, state.cols - 5, state.rows - 5, '◈', '#5d786a', null, 1);
+
+    // Snapshot clean initial plate as State A so A/B scrubber is immediately ready to test
+    state.snapA = snapshotState();
+    updateABUI();
+    state.dirty = true;
+  }
+
+  let lastFrame = performance.now();
+  function tick(now) {
+    const dt = clamp((now - lastFrame) * 0.001, 0.001, 0.05);
+    lastFrame = now;
+
+    updateParticles(dt);
+
+    if (state.dirty) {
+      renderStage();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function boot() {
+    renderGlyphGrid();
+    renderSwatches();
+    renderPlaneStackUI();
+    wireAllControls();
+    wireFoundryEvents();
+    wireCanvasEvents();
+    renderFoundryCharGrid();
+    syncFoundryUI();
+    syncResolutionUI();
+    resizeCanvasBacking();
+    seedInitialPlate();
+    updateUndoUI();
+    fitStage();
+    renderStage();
+    requestAnimationFrame(tick);
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
